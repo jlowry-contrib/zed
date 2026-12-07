@@ -141,7 +141,7 @@ default-features = false
 version = "1.10"
 
 [target.'cfg(any(target_os = "linux", target_os = "freebsd"))'.dependencies.wgpu]
-version = "30.0.1"
+version = "31.0.1"
 features = [
     "std",
     "metal",
@@ -154,7 +154,7 @@ default-features = false
 package = "wgpu"
 
 [target.'cfg(not(any(target_os = "linux", target_os = "freebsd")))'.dependencies.wgpu]
-version = "30.0.1"
+version = "31.0.1"
 default-features = true
 package = "wgpu"
 
@@ -166,7 +166,7 @@ version = "0.3"
 features = ["HtmlCanvasElement"]
 
 [target.'cfg(target_family = "wasm")'.dependencies.wgpu]
-version = "30.0.1"
+version = "31.0.1"
 features = ["webgl"]
 default-features = false
 package = "wgpu"

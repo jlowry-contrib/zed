@@ -29,4 +29,23 @@ gpui-pre-d3d11 = { git = "https://github.com/jlowry-contrib/zed", branch = "gpui
 gpui-pre-wgpu = { git = "https://github.com/jlowry-contrib/zed", branch = "gpui-pre-0.3.16" }
 ```
 
-Building gpui-pre 0.3.16 needs Rust 1.95 or later (`str::trim_prefix`).
+gpui-pre 0.3.16 uses `str::trim_prefix`, which Rust 1.94 lacks; 1.100.1 is tested.
+
+## Checking it
+
+```sh
+cargo check --workspace
+# The published Cargo.toml drops the dev features the tests need; add them back:
+cargo test -p gpui-pre-apple --features "test-support,bench-support,objc2-core-video/CVPixelBuffer,objc2-core-video/CVBase"
+```
+
+## Moving to a new gpui-pre release
+
+When a gpui-pre release names a new `zed-rev` (in each crate's
+`[package.metadata.gpui-pre]`), rebase `custom-paint` onto that commit, then
+rebuild this branch: replace the four crates with the new release as published
+(first commit), apply `custom-paint`'s changes to `src/` and to
+`gpui-pre-apple/vendor/gpui/src/`, take `gpui-pre-wgpu/src` from `custom-paint`
+as it is (it reverts gpui-pre's wgpu-30 adaptations), and set wgpu to 31.0.1 in
+`gpui-pre-wgpu/Cargo.toml`. Regenerate `custom-paint.patch` with
+`git diff <first commit> HEAD -- . ':!custom-paint.patch'`.
