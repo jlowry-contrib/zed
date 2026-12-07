@@ -32,9 +32,9 @@ use std::any::Any;
 use std::sync::{Arc, Mutex};
 
 use gpui::{
-    App, Bounds, Context, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels, Point,
-    ScrollEvent, SharedString, Window, WindowBounds, WindowOptions, canvas, div, point, prelude::*,
-    px, rgb, rgba, size,
+    App, Bounds, Context, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, PinchEvent,
+    Pixels, Point, ScrollEvent, SharedString, Window, WindowBounds, WindowOptions, canvas, div,
+    point, prelude::*, px, rgb, rgba, size,
 };
 use gpui_platform::application;
 
@@ -88,18 +88,28 @@ impl MapView {
         cx.notify();
     }
 
+    /// Scales the cell size by `factor`, keeping the cell under `position` still.
+    fn zoom_about(&mut self, position: Point<Pixels>, factor: f32) {
+        let anchor = self.cell_at(position);
+        self.cell_px = (self.cell_px * factor).clamp(1.0, 256.0);
+        let local = position - self.map_bounds.origin;
+        self.origin = point(
+            anchor.x - local.x.as_f32() / self.cell_px,
+            anchor.y - local.y.as_f32() / self.cell_px,
+        );
+    }
+
+    /// A trackpad pinch: magnifyWithEvent on macOS, Direct Manipulation on
+    /// Windows. `delta` is the change in magnification, 0.1 for 10% larger.
+    fn on_pinch(&mut self, event: &PinchEvent, _: &mut Window, cx: &mut Context<Self>) {
+        self.zoom_about(event.position, (1.0 + event.delta).max(0.1));
+        cx.notify();
+    }
+
     fn on_scroll(&mut self, event: &ScrollEvent, window: &mut Window, cx: &mut Context<Self>) {
         let delta = event.delta.pixel_delta(window.line_height());
         if event.modifiers.control || event.modifiers.platform {
-            // Zoom about the cell under the cursor.
-            let anchor = self.cell_at(event.position);
-            let factor = (delta.y.as_f32() / 200.0).exp();
-            self.cell_px = (self.cell_px * factor).clamp(1.0, 256.0);
-            let local = event.position - self.map_bounds.origin;
-            self.origin = point(
-                anchor.x - local.x.as_f32() / self.cell_px,
-                anchor.y - local.y.as_f32() / self.cell_px,
-            );
+            self.zoom_about(event.position, (delta.y.as_f32() / 200.0).exp());
         } else {
             self.origin = point(
                 self.origin.x - delta.x.as_f32() / self.cell_px,
@@ -158,6 +168,7 @@ impl Render for MapView {
             .on_mouse_up(MouseButton::Left, cx.listener(Self::on_mouse_up))
             .on_mouse_move(cx.listener(Self::on_mouse_move))
             .on_scroll(cx.listener(Self::on_scroll))
+            .on_pinch(cx.listener(Self::on_pinch))
             // Ordinary GPUI elements over the map: a translucent panel, text, and
             // an opaque box. They must cover the map.
             .child(
@@ -176,7 +187,7 @@ impl Render for MapView {
                     .child(format!(
                         "Custom-paint map ({BACKEND}): one quad, one fragment shader"
                     ))
-                    .child("Drag or scroll to pan, Ctrl+wheel to zoom")
+                    .child("Drag or scroll to pan; pinch or Ctrl+wheel to zoom")
                     .child(format!("{:.1} px per cell", self.cell_px))
                     .child(hover),
             )
