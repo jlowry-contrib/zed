@@ -1,0 +1,12 @@
+# The gpui-pre 0.3.16 crates that carry the custom-paint patch, for checking
+# them together. Applications do not use this file: they replace the crates.io
+# crates with these through [patch.crates-io] (see README.md).
+[workspace]
+members = ["gpui-pre", "gpui-pre-apple", "gpui-pre-d3d11", "gpui-pre-wgpu"]
+resolver = "3"
+
+[patch.crates-io]
+gpui-pre = { path = "gpui-pre" }
+gpui-pre-apple = { path = "gpui-pre-apple" }
+gpui-pre-d3d11 = { path = "gpui-pre-d3d11" }
+gpui-pre-wgpu = { path = "gpui-pre-wgpu" }
