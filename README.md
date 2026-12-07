@@ -23,10 +23,10 @@ its own `Cargo.toml`:
 
 ```toml
 [patch.crates-io]
-gpui-pre = { git = "https://github.com/jlowry-contrib/zed", branch = "gpui-pre-0.3.16" }
-gpui-pre-apple = { git = "https://github.com/jlowry-contrib/zed", branch = "gpui-pre-0.3.16" }
-gpui-pre-d3d11 = { git = "https://github.com/jlowry-contrib/zed", branch = "gpui-pre-0.3.16" }
-gpui-pre-wgpu = { git = "https://github.com/jlowry-contrib/zed", branch = "gpui-pre-0.3.16" }
+gpui-pre = { git = "ssh://git@github.com/jlowry-contrib/zed.git", branch = "gpui-pre-0.3.16" }
+gpui-pre-apple = { git = "ssh://git@github.com/jlowry-contrib/zed.git", branch = "gpui-pre-0.3.16" }
+gpui-pre-d3d11 = { git = "ssh://git@github.com/jlowry-contrib/zed.git", branch = "gpui-pre-0.3.16" }
+gpui-pre-wgpu = { git = "ssh://git@github.com/jlowry-contrib/zed.git", branch = "gpui-pre-0.3.16" }
 ```
 
 gpui-pre 0.3.16 uses `str::trim_prefix`, which Rust 1.94 lacks; 1.100.1 is tested.
