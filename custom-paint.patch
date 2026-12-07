@@ -1,8 +1,8 @@
 diff --git a/Cargo.lock b/Cargo.lock
-index a764545..6495c6c 100644
+index a764545060..30af5e8c04 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
-@@ -4425,6 +4425,23 @@ version = "1.2.0"
+@@ -4425,6 +4425,27 @@ version = "1.2.0"
  source = "registry+https://github.com/rust-lang/crates.io-index"
  checksum = "f27ae1dd37df86211c42e150270f82743308803d90a6f6e6651cd730d5e1732f"
  
@@ -15,18 +15,22 @@ index a764545..6495c6c 100644
 + "env_logger 0.11.8",
 + "find-msvc-tools",
 + "gpui",
++ "gpui_apple",
 + "gpui_d3d11",
 + "gpui_platform",
 + "gpui_wgpu",
 + "image",
 + "log",
++ "objc2 0.6.3",
++ "objc2-foundation 0.3.2",
++ "objc2-metal 0.3.2",
 + "windows 0.62.2",
 +]
 +
  [[package]]
  name = "cxx"
  version = "1.0.187"
-@@ -11356,8 +11373,9 @@ checksum = "e5ce46fe64a9d73be07dcbe690a38ce1b293be448fd8ce1e6c1b8062c9f72c6a"
+@@ -11356,8 +11377,9 @@ checksum = "e5ce46fe64a9d73be07dcbe690a38ce1b293be448fd8ce1e6c1b8062c9f72c6a"
  
  [[package]]
  name = "naga"
@@ -38,7 +42,7 @@ index a764545..6495c6c 100644
  dependencies = [
   "arrayvec",
   "bit-set 0.11.1",
-@@ -11381,13 +11399,14 @@ dependencies = [
+@@ -11381,13 +11403,14 @@ dependencies = [
  
  [[package]]
  name = "naga-types"
@@ -56,7 +60,7 @@ index a764545..6495c6c 100644
  ]
  
  [[package]]
-@@ -20901,14 +20920,16 @@ checksum = "a751b3277700db47d3e574514de2eced5e54dc8a5436a3bf7a0b248b2cee16f3"
+@@ -20901,14 +20924,16 @@ checksum = "a751b3277700db47d3e574514de2eced5e54dc8a5436a3bf7a0b248b2cee16f3"
  
  [[package]]
  name = "wgpu"
@@ -75,7 +79,7 @@ index a764545..6495c6c 100644
   "document-features",
   "hashbrown 0.17.1",
   "js-sys",
-@@ -20929,8 +20950,9 @@ dependencies = [
+@@ -20929,8 +20954,9 @@ dependencies = [
  
  [[package]]
  name = "wgpu-core"
@@ -87,7 +91,7 @@ index a764545..6495c6c 100644
  dependencies = [
   "arrayvec",
   "bit-set 0.11.1",
-@@ -20964,48 +20986,54 @@ dependencies = [
+@@ -20964,48 +20990,54 @@ dependencies = [
  
  [[package]]
  name = "wgpu-core-deps-apple"
@@ -154,7 +158,7 @@ index a764545..6495c6c 100644
  dependencies = [
   "android_system_properties",
   "arrayvec",
-@@ -21040,6 +21068,7 @@ dependencies = [
+@@ -21040,6 +21072,7 @@ dependencies = [
   "raw-window-handle",
   "raw-window-metal",
   "renderdoc-sys",
@@ -162,7 +166,7 @@ index a764545..6495c6c 100644
   "smallvec",
   "static_assertions",
   "thiserror 2.0.21",
-@@ -21056,8 +21085,9 @@ dependencies = [
+@@ -21056,8 +21089,9 @@ dependencies = [
  
  [[package]]
  name = "wgpu-naga-bridge"
@@ -174,7 +178,7 @@ index a764545..6495c6c 100644
  dependencies = [
   "naga",
   "wgpu-types",
-@@ -21065,8 +21095,9 @@ dependencies = [
+@@ -21065,8 +21099,9 @@ dependencies = [
  
  [[package]]
  name = "wgpu-sync"
@@ -186,7 +190,7 @@ index a764545..6495c6c 100644
  dependencies = [
   "cfg-if",
   "lock_api",
-@@ -21078,8 +21109,9 @@ dependencies = [
+@@ -21078,8 +21113,9 @@ dependencies = [
  
  [[package]]
  name = "wgpu-types"
@@ -199,7 +203,7 @@ index a764545..6495c6c 100644
   "bitflags 2.13.1",
   "bytemuck",
 diff --git a/Cargo.toml b/Cargo.toml
-index 9865dbd..167c6bc 100644
+index 9865dbd59b..167c6bc4cf 100644
 --- a/Cargo.toml
 +++ b/Cargo.toml
 @@ -47,6 +47,7 @@ members = [
@@ -225,10 +229,10 @@ index 9865dbd..167c6bc 100644
  windows-registry = "0.6.0"
 diff --git a/crates/custom_paint_map/Cargo.toml b/crates/custom_paint_map/Cargo.toml
 new file mode 100644
-index 0000000..a67dadc
+index 0000000000..8e9f20f6cc
 --- /dev/null
 +++ b/crates/custom_paint_map/Cargo.toml
-@@ -0,0 +1,33 @@
+@@ -0,0 +1,53 @@
 +[package]
 +name = "custom_paint_map"
 +version = "0.1.0"
@@ -249,8 +253,28 @@ index 0000000..a67dadc
 +image.workspace = true
 +log.workspace = true
 +
-+[target.'cfg(not(target_os = "windows"))'.dependencies]
++[target.'cfg(not(any(target_os = "windows", target_os = "macos")))'.dependencies]
 +gpui_wgpu.workspace = true
++
++[target.'cfg(target_os = "macos")'.dependencies]
++gpui_apple.workspace = true
++objc2.workspace = true
++objc2-foundation = { workspace = true, features = ["NSString"] }
++objc2-metal = { version = "0.3.2", default-features = false, features = [
++    "std",
++    "MTLAllocation",
++    "MTLArgument",
++    "MTLCommandEncoder",
++    "MTLDevice",
++    "MTLLibrary",
++    "MTLPixelFormat",
++    "MTLRenderCommandEncoder",
++    "MTLRenderPipeline",
++    "MTLResource",
++    "MTLSampler",
++    "MTLTexture",
++    "MTLTypes",
++] }
 +
 +[target.'cfg(target_os = "windows")'.dependencies]
 +gpui_d3d11.workspace = true
@@ -264,7 +288,7 @@ index 0000000..a67dadc
 +find-msvc-tools.workspace = true
 diff --git a/crates/custom_paint_map/LICENSE-APACHE b/crates/custom_paint_map/LICENSE-APACHE
 new file mode 120000
-index 0000000..1cd601d
+index 0000000000..1cd601d0a3
 --- /dev/null
 +++ b/crates/custom_paint_map/LICENSE-APACHE
 @@ -0,0 +1 @@
@@ -272,7 +296,7 @@ index 0000000..1cd601d
 \ No newline at end of file
 diff --git a/crates/custom_paint_map/build.rs b/crates/custom_paint_map/build.rs
 new file mode 100644
-index 0000000..6573036
+index 0000000000..65730361d8
 --- /dev/null
 +++ b/crates/custom_paint_map/build.rs
 @@ -0,0 +1,82 @@
@@ -360,7 +384,7 @@ index 0000000..6573036
 +}
 diff --git a/crates/custom_paint_map/src/d3d11_painter.rs b/crates/custom_paint_map/src/d3d11_painter.rs
 new file mode 100644
-index 0000000..d092700
+index 0000000000..d09270039f
 --- /dev/null
 +++ b/crates/custom_paint_map/src/d3d11_painter.rs
 @@ -0,0 +1,268 @@
@@ -634,13 +658,14 @@ index 0000000..d092700
 +}
 diff --git a/crates/custom_paint_map/src/main.rs b/crates/custom_paint_map/src/main.rs
 new file mode 100644
-index 0000000..f44477e
+index 0000000000..51095d6881
 --- /dev/null
 +++ b/crates/custom_paint_map/src/main.rs
-@@ -0,0 +1,230 @@
+@@ -0,0 +1,234 @@
 +//! A tile map drawn by application GPU code inside GPUI's own renderer, through
 +//! `Window::paint_custom`: with Direct3D 11 on Windows
-+//! (`gpui_d3d11::D3D11CustomPainter`) and with wgpu on Linux
++//! (`gpui_d3d11::D3D11CustomPainter`), with Metal on macOS
++//! (`gpui_apple::MetalCustomPainter`) and with wgpu on Linux
 +//! (`gpui_wgpu::WgpuCustomPainter`).
 +//!
 +//! The map is one quad. The fragment shader turns a pixel into a map cell, reads
@@ -660,7 +685,10 @@ index 0000000..f44477e
 +#[cfg(target_os = "windows")]
 +#[path = "d3d11_painter.rs"]
 +mod painter;
-+#[cfg(not(target_os = "windows"))]
++#[cfg(target_os = "macos")]
++#[path = "metal_painter.rs"]
++mod painter;
++#[cfg(not(any(target_os = "windows", target_os = "macos")))]
 +#[path = "wgpu_painter.rs"]
 +mod painter;
 +
@@ -870,7 +898,7 @@ index 0000000..f44477e
 +}
 diff --git a/crates/custom_paint_map/src/map.hlsl b/crates/custom_paint_map/src/map.hlsl
 new file mode 100644
-index 0000000..2cda279
+index 0000000000..2cda2796d5
 --- /dev/null
 +++ b/crates/custom_paint_map/src/map.hlsl
 @@ -0,0 +1,40 @@
@@ -914,9 +942,60 @@ index 0000000..2cda279
 +    float2 uv = map_pos - cell;
 +    return atlas.SampleLevel(atlas_sampler, float3(uv, float(terrain)), atlas_lod);
 +}
+diff --git a/crates/custom_paint_map/src/map.metal b/crates/custom_paint_map/src/map.metal
+new file mode 100644
+index 0000000000..60108732eb
+--- /dev/null
++++ b/crates/custom_paint_map/src/map.metal
+@@ -0,0 +1,45 @@
++// The map as one quad, for Metal: the MSL twin of map.wgsl and map.hlsl.
++//
++// The fragment shader turns a pixel into a map cell, reads the cell's terrain
++// from an R8Uint texture the size of the map, and samples that terrain's layer
++// of the tile atlas. Compiled from source when the painter creates its pipeline.
++
++#include <metal_stdlib>
++using namespace metal;
++
++struct View {
++    float2 origin;          // map cell coordinates at the element's top-left pixel
++    float2 bounds_origin;   // the element's top-left corner, in physical pixels
++    float tiles_per_pixel;
++    float atlas_lod;
++    uint2 map_size;
++};
++
++// Gamma-encoded, like every color GPUI writes: the target is not an sRGB format.
++constant float4 BACKGROUND = float4(0.043, 0.051, 0.063, 1.0);
++
++// A quad covering clip space. The scissor rectangle keeps it inside the element,
++// and z is irrelevant: the renderer pins the viewport's depth range to this
++// primitive's place in the drawing order.
++vertex float4 map_vertex(uint index [[vertex_id]]) {
++    float x = float(index & 1) * 2.0 - 1.0;
++    float y = float(index >> 1) * 2.0 - 1.0;
++    return float4(x, y, 0.0, 1.0);
++}
++
++fragment float4 map_fragment(
++    float4 frag [[position]],
++    constant View &view [[buffer(0)]],
++    texture2d<uint, access::read> cells [[texture(0)]],
++    texture2d_array<float> atlas [[texture(1)]],
++    sampler atlas_sampler [[sampler(0)]]
++) {
++    float2 map_pos = view.origin + (frag.xy - view.bounds_origin) * view.tiles_per_pixel;
++    float2 cell = floor(map_pos);
++    if (cell.x < 0.0 || cell.y < 0.0 || cell.x >= float(view.map_size.x) || cell.y >= float(view.map_size.y)) {
++        return BACKGROUND;
++    }
++    uint terrain = cells.read(uint2(cell)).r;
++    float2 uv = map_pos - cell;
++    return atlas.sample(atlas_sampler, uv, terrain, level(view.atlas_lod));
++}
 diff --git a/crates/custom_paint_map/src/map.rs b/crates/custom_paint_map/src/map.rs
 new file mode 100644
-index 0000000..8bedd6a
+index 0000000000..8bedd6a665
 --- /dev/null
 +++ b/crates/custom_paint_map/src/map.rs
 @@ -0,0 +1,117 @@
@@ -1039,7 +1118,7 @@ index 0000000..8bedd6a
 +}
 diff --git a/crates/custom_paint_map/src/map.wgsl b/crates/custom_paint_map/src/map.wgsl
 new file mode 100644
-index 0000000..175af41
+index 0000000000..175af41426
 --- /dev/null
 +++ b/crates/custom_paint_map/src/map.wgsl
 @@ -0,0 +1,39 @@
@@ -1082,9 +1161,266 @@ index 0000000..175af41
 +    let uv = map_pos - cell;
 +    return textureSampleLevel(atlas, atlas_sampler, uv, terrain, view.atlas_lod);
 +}
+diff --git a/crates/custom_paint_map/src/metal_painter.rs b/crates/custom_paint_map/src/metal_painter.rs
+new file mode 100644
+index 0000000000..2b4d1c52ce
+--- /dev/null
++++ b/crates/custom_paint_map/src/metal_painter.rs
+@@ -0,0 +1,251 @@
++//! The map drawn with Metal inside GPUI's render pass, through
++//! `gpui_apple::MetalCustomPainter`. The shaders are `map.metal`, compiled from
++//! source when the painter first prepares.
++
++use std::any::Any;
++use std::ptr::{self, NonNull};
++use std::sync::{Arc, Mutex};
++
++use anyhow::{Context as _, Result, anyhow};
++use gpui_apple::{
++    MetalCustomPaint, MetalCustomPaintContext, MetalCustomPainter, MetalCustomPrepare,
++    MetalCustomTargets,
++};
++use objc2::Message as _;
++use objc2::rc::Retained;
++use objc2::runtime::ProtocolObject;
++use objc2_foundation::NSString;
++use objc2_metal::{
++    MTLDevice, MTLLibrary, MTLOrigin, MTLPixelFormat, MTLPrimitiveType, MTLRegion,
++    MTLRenderCommandEncoder, MTLRenderPipelineDescriptor, MTLRenderPipelineState,
++    MTLSamplerAddressMode, MTLSamplerDescriptor, MTLSamplerMinMagFilter, MTLSamplerMipFilter,
++    MTLSamplerState, MTLSize, MTLTexture, MTLTextureDescriptor, MTLTextureType, MTLTextureUsage,
++};
++
++use crate::map::{Am1, MIP_LEVELS, TERRAINS, TILE, Tiles, ViewUniform};
++
++pub const BACKEND: &str = "Metal";
++
++const SHADER_SOURCE: &str = include_str!("map.metal");
++
++/// The value to pass to `Window::paint_custom` every frame.
++pub fn new_paint(
++    map: Arc<Am1>,
++    tiles: Tiles,
++    view: Arc<Mutex<ViewUniform>>,
++) -> Arc<dyn Any + Send + Sync> {
++    MetalCustomPaint::new(Arc::new(MapPainter {
++        map,
++        tiles,
++        view,
++        gpu: Mutex::new(None),
++    }))
++}
++
++struct Gpu {
++    /// The device these resources belong to. Each window's renderer has its
++    /// own device, which may differ between windows on different GPUs.
++    device: Retained<ProtocolObject<dyn MTLDevice>>,
++    /// The pass these pipelines were made for.
++    targets: MetalCustomTargets,
++    pipeline: Retained<ProtocolObject<dyn MTLRenderPipelineState>>,
++    /// The map's terrain, one `R8Uint` texel per cell.
++    cells: Retained<ProtocolObject<dyn MTLTexture>>,
++    /// One layer per terrain, with mips.
++    atlas: Retained<ProtocolObject<dyn MTLTexture>>,
++    sampler: Retained<ProtocolObject<dyn MTLSamplerState>>,
++}
++
++// SAFETY: Metal resources may be used from any thread (Apple's "Metal Best
++// Practices": textures and other resources are thread-safe to reference).
++// objc2-metal marks devices, pipelines and samplers `Send + Sync` but not
++// textures; they are written once, at creation, and only read afterwards.
++unsafe impl Send for Gpu {}
++
++/// The map's GPU side. Shared between the view, which writes `view` while
++/// painting, and the renderer, which calls `prepare` and `paint`.
++struct MapPainter {
++    map: Arc<Am1>,
++    tiles: Tiles,
++    view: Arc<Mutex<ViewUniform>>,
++    gpu: Mutex<Option<Gpu>>,
++}
++
++impl MapPainter {
++    fn create_gpu(
++        &self,
++        device: &ProtocolObject<dyn MTLDevice>,
++        targets: MetalCustomTargets,
++    ) -> Result<Gpu> {
++        let library = device
++            .newLibraryWithSource_options_error(&NSString::from_str(SHADER_SOURCE), None)
++            .map_err(|error| anyhow!("compiling map.metal: {error:?}"))?;
++        let function = |name: &str| {
++            library
++                .newFunctionWithName(&NSString::from_str(name))
++                .with_context(|| format!("no function {name} in map.metal"))
++        };
++        let descriptor = MTLRenderPipelineDescriptor::new();
++        descriptor.setLabel(Some(&NSString::from_str("custom_paint_map")));
++        descriptor.setVertexFunction(Some(&*function("map_vertex")?));
++        descriptor.setFragmentFunction(Some(&*function("map_fragment")?));
++        // Opaque: blending stays off, so the shader's color is written as it is.
++        targets.configure(&descriptor);
++        let pipeline = device
++            .newRenderPipelineStateWithDescriptor_error(&descriptor)
++            .map_err(|error| anyhow!("creating the map pipeline: {error:?}"))?;
++
++        let map = &self.map;
++        let cells = new_texture(
++            device,
++            MTLTextureType::Type2D,
++            MTLPixelFormat::R8Uint,
++            (map.width, map.height),
++            1,
++            1,
++        )?;
++        // SAFETY: the region is the whole of level 0, and `terrain` holds one
++        // byte per cell, `width` bytes per row.
++        unsafe {
++            cells.replaceRegion_mipmapLevel_withBytes_bytesPerRow(
++                region(map.width, map.height),
++                0,
++                NonNull::from(map.terrain.as_slice()).cast(),
++                map.width as usize,
++            );
++        }
++
++        // Not an sRGB format, to match the render target: values pass through
++        // as they are in the file, as GPUI's own image sprites do.
++        let atlas = new_texture(
++            device,
++            MTLTextureType::Type2DArray,
++            MTLPixelFormat::RGBA8Unorm,
++            (TILE, TILE),
++            MIP_LEVELS,
++            TERRAINS,
++        )?;
++        anyhow::ensure!(self.tiles.len() == TERRAINS as usize);
++        for (layer, levels) in self.tiles.iter().enumerate() {
++            anyhow::ensure!(levels.len() == MIP_LEVELS as usize);
++            for (level, image) in levels.iter().enumerate() {
++                let bytes_per_row = 4 * image.width() as usize;
++                // SAFETY: the region is the whole of this level, whose size the
++                // image has, and the image holds `bytes_per_row` × height bytes.
++                unsafe {
++                    atlas.replaceRegion_mipmapLevel_slice_withBytes_bytesPerRow_bytesPerImage(
++                        region(image.width(), image.height()),
++                        level,
++                        layer,
++                        NonNull::from(image.as_raw().as_slice()).cast(),
++                        bytes_per_row,
++                        bytes_per_row * image.height() as usize,
++                    );
++                }
++            }
++        }
++
++        // Nearest when magnified, so zoomed-in pixel art stays crisp;
++        // mipmapped when minified, so zoomed-out tiles do not shimmer.
++        let sampler_descriptor = MTLSamplerDescriptor::new();
++        sampler_descriptor.setMinFilter(MTLSamplerMinMagFilter::Linear);
++        sampler_descriptor.setMagFilter(MTLSamplerMinMagFilter::Nearest);
++        sampler_descriptor.setMipFilter(MTLSamplerMipFilter::Linear);
++        sampler_descriptor.setSAddressMode(MTLSamplerAddressMode::ClampToEdge);
++        sampler_descriptor.setTAddressMode(MTLSamplerAddressMode::ClampToEdge);
++        sampler_descriptor.setRAddressMode(MTLSamplerAddressMode::ClampToEdge);
++        let sampler = device
++            .newSamplerStateWithDescriptor(&sampler_descriptor)
++            .context("creating the atlas sampler")?;
++
++        Ok(Gpu {
++            device: device.retain(),
++            targets,
++            pipeline,
++            cells,
++            atlas,
++            sampler,
++        })
++    }
++}
++
++fn region(width: u32, height: u32) -> MTLRegion {
++    MTLRegion {
++        origin: MTLOrigin { x: 0, y: 0, z: 0 },
++        size: MTLSize {
++            width: width as usize,
++            height: height as usize,
++            depth: 1,
++        },
++    }
++}
++
++/// A texture the shaders only read, filled from the CPU with `replaceRegion`.
++fn new_texture(
++    device: &ProtocolObject<dyn MTLDevice>,
++    texture_type: MTLTextureType,
++    format: MTLPixelFormat,
++    (width, height): (u32, u32),
++    mip_levels: u32,
++    layers: u32,
++) -> Result<Retained<ProtocolObject<dyn MTLTexture>>> {
++    let descriptor = MTLTextureDescriptor::new();
++    descriptor.setTextureType(texture_type);
++    descriptor.setPixelFormat(format);
++    descriptor.setUsage(MTLTextureUsage::ShaderRead);
++    // SAFETY: the sizes are those of the map and its tiles, far below Metal's
++    // limits (16384 texels a side, 2048 layers), and the mip count fits the size.
++    unsafe {
++        descriptor.setWidth(width as usize);
++        descriptor.setHeight(height as usize);
++        descriptor.setMipmapLevelCount(mip_levels as usize);
++        descriptor.setArrayLength(layers as usize);
++    }
++    device
++        .newTextureWithDescriptor(&descriptor)
++        .with_context(|| format!("creating a {width}×{height} {format:?} texture"))
++}
++
++impl MetalCustomPainter for MapPainter {
++    fn prepare(&self, cx: &MetalCustomPrepare<'_>) {
++        let mut gpu = self.gpu.lock().unwrap();
++        if gpu
++            .as_ref()
++            .is_some_and(|gpu| !ptr::eq(&*gpu.device, cx.device) || gpu.targets != cx.targets)
++        {
++            *gpu = None;
++        }
++        if gpu.is_none() {
++            match self.create_gpu(cx.device, cx.targets) {
++                Ok(created) => *gpu = Some(created),
++                Err(error) => log::error!("creating the map's Metal resources: {error:#}"),
++            }
++        }
++    }
++
++    fn paint(&self, cx: &MetalCustomPaintContext<'_>) {
++        let gpu = self.gpu.lock().unwrap();
++        let Some(gpu) = gpu.as_ref() else {
++            return;
++        };
++        // The view goes in with the draw, so frames still queued on the GPU
++        // keep the values they were encoded with.
++        let view = *self.view.lock().unwrap();
++        let encoder: &ProtocolObject<dyn MTLRenderCommandEncoder> = cx.encoder;
++        encoder.setRenderPipelineState(&gpu.pipeline);
++        // SAFETY: `View` in map.metal has `ViewUniform`'s layout and is
++        // fragment buffer 0; the textures and sampler match the shader's slots,
++        // and the command buffer retains them until the frame completes.
++        unsafe {
++            encoder.setFragmentBytes_length_atIndex(
++                NonNull::from(&view).cast(),
++                size_of::<ViewUniform>(),
++                0,
++            );
++            encoder.setFragmentTexture_atIndex(Some(&gpu.cells), 0);
++            encoder.setFragmentTexture_atIndex(Some(&gpu.atlas), 1);
++            encoder.setFragmentSamplerState_atIndex(Some(&gpu.sampler), 0);
++            encoder.drawPrimitives_vertexStart_vertexCount(MTLPrimitiveType::TriangleStrip, 0, 4);
++        }
++    }
++}
 diff --git a/crates/custom_paint_map/src/wgpu_painter.rs b/crates/custom_paint_map/src/wgpu_painter.rs
 new file mode 100644
-index 0000000..266b2ec
+index 0000000000..266b2ecc40
 --- /dev/null
 +++ b/crates/custom_paint_map/src/wgpu_painter.rs
 @@ -0,0 +1,266 @@
@@ -1355,7 +1691,7 @@ index 0000000..266b2ec
 +    }
 +}
 diff --git a/crates/gpui/src/scene.rs b/crates/gpui/src/scene.rs
-index b9f2d82..1d08157 100644
+index b9f2d823e7..c46a6cd5df 100644
 --- a/crates/gpui/src/scene.rs
 +++ b/crates/gpui/src/scene.rs
 @@ -63,6 +63,7 @@ pub struct Scene {
@@ -1500,17 +1836,18 @@ index b9f2d82..1d08157 100644
              Self::NativeViews(range) => format!("native views ({})", range.len()),
          }
      }
-@@ -1180,6 +1217,41 @@ impl From<PaintSurface> for Primitive {
+@@ -1180,6 +1217,42 @@ impl From<PaintSurface> for Primitive {
      }
  }
  
 +/// A rectangle the application draws itself, with the renderer's own graphics API.
 +///
 +/// GPUI knows nothing about what is drawn: `painter` is handed to the platform
-+/// renderer, which downcasts it to the painter type it understands (for the wgpu
-+/// renderer, `gpui_wgpu::WgpuCustomPaint`) and calls it in the middle of its main
-+/// render pass, at this primitive's place in the drawing order. A renderer that
-+/// does not recognise the painter draws nothing.
++/// renderer, which downcasts it to the painter type it understands
++/// (`gpui_wgpu::WgpuCustomPaint`, `gpui_d3d11::D3D11CustomPaint` or
++/// `gpui_apple::MetalCustomPaint`) and calls it in the middle of its main render
++/// pass, at this primitive's place in the drawing order. A renderer that does
++/// not recognise the painter draws nothing.
 +#[derive(Clone)]
 +pub struct PaintCustom {
 +    /// The primitive's position among the scene's other primitives.
@@ -1543,7 +1880,7 @@ index b9f2d82..1d08157 100644
  ///
  /// The view sits beneath the window's rendered content, so the renderer
 diff --git a/crates/gpui/src/window.rs b/crates/gpui/src/window.rs
-index 73cd01d..8a09528 100644
+index 73cd01db97..5bc36f0c45 100644
 --- a/crates/gpui/src/window.rs
 +++ b/crates/gpui/src/window.rs
 @@ -5967,6 +5967,35 @@ impl Window {
@@ -1554,10 +1891,10 @@ index 73cd01d..8a09528 100644
 +    /// renderer's graphics API, at the current place in the drawing order.
 +    ///
 +    /// `painter` is opaque to GPUI. The platform renderer downcasts it to the
-+    /// painter type it supports (for the wgpu renderer,
-+    /// `gpui_wgpu::WgpuCustomPaint`) and calls it during its main render pass,
-+    /// clipped to `bounds` and the current content mask. Renderers that do not
-+    /// recognise the painter skip it.
++    /// painter type it supports (`gpui_wgpu::WgpuCustomPaint`,
++    /// `gpui_d3d11::D3D11CustomPaint` or `gpui_apple::MetalCustomPaint`) and
++    /// calls it during its main render pass, clipped to `bounds` and the current
++    /// content mask. Renderers that do not recognise the painter skip it.
 +    ///
 +    /// This method should only be called as part of the paint phase of element drawing.
 +    pub fn paint_custom(
@@ -1582,22 +1919,522 @@ index 73cd01d..8a09528 100644
      /// Paint a surface into the scene for the next frame at the current z-index.
      ///
      /// This method should only be called as part of the paint phase of element drawing.
+diff --git a/crates/gpui_apple/src/custom_paint.rs b/crates/gpui_apple/src/custom_paint.rs
+new file mode 100644
+index 0000000000..e673634fac
+--- /dev/null
++++ b/crates/gpui_apple/src/custom_paint.rs
+@@ -0,0 +1,131 @@
++//! Application-drawn primitives: GPUI's `Window::paint_custom`, for the Metal renderer.
++//!
++//! A custom primitive is a rectangle whose contents the application draws with
++//! its own Metal pipelines, inside the renderer's render pass and at the
++//! primitive's place in the drawing order. Primitives painted after it cover it
++//! as they would any other primitive.
++//!
++//! Wrap the painter in [`MetalCustomPaint`] and pass it to `Window::paint_custom`.
++//! It is the Metal counterpart of `gpui_wgpu::WgpuCustomPaint` and
++//! `gpui_d3d11::D3D11CustomPaint`; the renderer ignores painters made for
++//! another renderer.
++
++use std::{fmt, sync::Arc};
++
++use gpui::{Bounds, DevicePixels, ScaledPixels, Size};
++use objc2::runtime::ProtocolObject;
++use objc2_metal::{
++    MTLCommandBuffer, MTLCompareFunction, MTLDepthStencilState, MTLDevice, MTLPixelFormat,
++    MTLRenderCommandEncoder, MTLRenderPipelineDescriptor,
++};
++
++/// What a pipeline drawn inside GPUI's render pass has to agree with.
++///
++/// The pass has one color attachment of [`Self::color_format`], which is *not*
++/// an sRGB format: GPUI's own colors are already gamma-encoded, so a painter
++/// that wants to match them writes encoded values too. The pass also has a
++/// [`Self::depth_format`] depth attachment that GPUI uses to let opaque quads
++/// painted later hide what is under them.
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++pub struct MetalCustomTargets {
++    /// The format of the pass's color attachment.
++    pub color_format: MTLPixelFormat,
++    /// The format of the pass's depth attachment.
++    pub depth_format: MTLPixelFormat,
++    /// The depth comparison GPUI's own pipelines use. Depth writes are off.
++    pub depth_compare: MTLCompareFunction,
++    /// The pass's sample count.
++    pub sample_count: usize,
++}
++
++impl MetalCustomTargets {
++    /// Sets a pipeline descriptor's attachment formats and sample count to
++    /// match the pass: color attachment 0, the depth attachment, and the
++    /// rasterization sample count.
++    pub fn configure(&self, descriptor: &MTLRenderPipelineDescriptor) {
++        // SAFETY: index zero is within the descriptor's color attachment array.
++        let color = unsafe { descriptor.colorAttachments().objectAtIndexedSubscript(0) };
++        color.setPixelFormat(self.color_format);
++        descriptor.setDepthAttachmentPixelFormat(self.depth_format);
++        descriptor.setRasterSampleCount(self.sample_count);
++    }
++}
++
++/// Passed to [`MetalCustomPainter::prepare`], once per frame and painter, before
++/// the render pass begins.
++#[derive(Debug)]
++pub struct MetalCustomPrepare<'a> {
++    /// The renderer's device.
++    pub device: &'a ProtocolObject<dyn MTLDevice>,
++    /// The frame's command buffer, before its render pass is encoded. Commands
++    /// encoded here, such as blits, run before GPUI draws anything.
++    pub command_buffer: &'a ProtocolObject<dyn MTLCommandBuffer>,
++    /// What the painter's pipelines must agree with.
++    pub targets: MetalCustomTargets,
++    /// The size of the render target.
++    pub viewport_size: Size<DevicePixels>,
++}
++
++/// Passed to [`MetalCustomPainter::paint`], inside GPUI's render pass.
++///
++/// When `paint` is called, the viewport's depth range is pinned to this
++/// primitive's place in the drawing order, the scissor rectangle is set to
++/// [`Self::visible_bounds`], and [`Self::depth_stencil_state`] is bound.
++#[derive(Debug)]
++pub struct MetalCustomPaintContext<'a> {
++    /// The renderer's device.
++    pub device: &'a ProtocolObject<dyn MTLDevice>,
++    /// GPUI's render command encoder, to draw with.
++    pub encoder: &'a ProtocolObject<dyn MTLRenderCommandEncoder>,
++    /// Where the primitive was painted, in device pixels, before clipping.
++    pub bounds: Bounds<ScaledPixels>,
++    /// The part of the target the painter may draw to: `bounds`, clipped to the
++    /// content mask and the target. The scissor rectangle is already set to it.
++    pub visible_bounds: Bounds<ScaledPixels>,
++    /// The size of the render target.
++    pub viewport_size: Size<DevicePixels>,
++    /// What the painter's pipelines must agree with.
++    pub targets: MetalCustomTargets,
++    /// Depth testing against GPUI's opaque quads, without depth writes, so that
++    /// opaque primitives painted later hide what is under them. Already bound;
++    /// a painter that binds its own must keep it equivalent.
++    pub depth_stencil_state: &'a ProtocolObject<dyn MTLDepthStencilState>,
++}
++
++/// Draws a custom primitive with Metal.
++///
++/// The renderer calls the painter on the thread that draws the window.
++pub trait MetalCustomPainter: Send + Sync + 'static {
++    /// Create or update GPU resources before the frame is drawn. Called once
++    /// per frame for each painter in the scene, however many times it was
++    /// painted.
++    ///
++    /// The GPU may still be reading resources from earlier frames (up to three
++    /// are in flight), so overwriting a buffer that a queued frame uses changes
++    /// what that frame draws. Small per-frame values are simplest passed with
++    /// `setVertexBytes`/`setFragmentBytes` in [`Self::paint`].
++    fn prepare(&self, context: &MetalCustomPrepare<'_>);
++
++    /// Encode draws into GPUI's render pass. Pipeline state, buffers, bytes,
++    /// textures and samplers at any index, cull mode, winding, fill mode, depth
++    /// bias and depth clip mode may be changed freely: the renderer restores
++    /// what it needs afterwards. The viewport must not be changed, and the
++    /// scissor rectangle may only be narrowed.
++    fn paint(&self, context: &MetalCustomPaintContext<'_>);
++}
++
++/// The value to pass to `Window::paint_custom` for the Metal renderer.
++pub struct MetalCustomPaint(pub Arc<dyn MetalCustomPainter>);
++
++impl MetalCustomPaint {
++    /// Wrap a painter for `Window::paint_custom`.
++    pub fn new(painter: Arc<dyn MetalCustomPainter>) -> Arc<dyn std::any::Any + Send + Sync> {
++        Arc::new(Self(painter))
++    }
++}
++
++impl fmt::Debug for MetalCustomPaint {
++    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
++        f.debug_struct("MetalCustomPaint").finish_non_exhaustive()
++    }
++}
+diff --git a/crates/gpui_apple/src/gpui_apple.rs b/crates/gpui_apple/src/gpui_apple.rs
+index 4ce5848e58..d1eb718c5b 100644
+--- a/crates/gpui_apple/src/gpui_apple.rs
++++ b/crates/gpui_apple/src/gpui_apple.rs
+@@ -5,6 +5,7 @@
+ //! owns GPU resources, text rendering, Keychain access, and thermal notifications
+ //! while leaving application lifecycle, windowing, and input to each platform backend.
+ 
++mod custom_paint;
+ mod dispatcher;
+ pub mod display_link;
+ pub mod keychain;
+@@ -19,6 +20,10 @@ mod text_system;
+ 
+ use objc2::MainThreadMarker;
+ 
++pub use custom_paint::{
++    MetalCustomPaint, MetalCustomPaintContext, MetalCustomPainter, MetalCustomPrepare,
++    MetalCustomTargets,
++};
+ pub use dispatcher::{AppleActivity, AppleDispatcher};
+ #[cfg(feature = "font-kit")]
+ pub use text_system::AppleTextSystem;
 diff --git a/crates/gpui_apple/src/metal_renderer.rs b/crates/gpui_apple/src/metal_renderer.rs
-index 72f4643..854f56a 100644
+index 72f4643735..bbadec985a 100644
 --- a/crates/gpui_apple/src/metal_renderer.rs
 +++ b/crates/gpui_apple/src/metal_renderer.rs
-@@ -821,6 +821,8 @@ impl MetalRenderer {
+@@ -1,9 +1,12 @@
++use crate::custom_paint::{
++    MetalCustomPaint, MetalCustomPaintContext, MetalCustomPrepare, MetalCustomTargets,
++};
+ use crate::metal_atlas::MetalAtlas;
+ use anyhow::{Context as _, Result};
+ use block2::RcBlock;
+ use gpui::{
+-    AtlasTextureId, Bounds, ContentMask, DevicePixels, PaintSurface, PaintedPath, PrimitiveBatch,
+-    ScaledPixels, Scene, Size, quad_depth, quad_depth_scale, size,
++    AtlasTextureId, Bounds, ContentMask, DevicePixels, PaintCustom, PaintSurface, PaintedPath,
++    PrimitiveBatch, ScaledPixels, Scene, Size, quad_depth, quad_depth_scale, size,
+ };
+ #[cfg(any(test, feature = "bench-support", feature = "test-support"))]
+ use image::RgbaImage;
+@@ -23,11 +26,12 @@ use objc2_metal::MTLCopyAllDevices;
+ use objc2_metal::{
+     MTLBlendFactor, MTLBlendOperation, MTLBuffer, MTLClearColor, MTLCommandBuffer,
+     MTLCommandEncoder, MTLCommandQueue, MTLCompareFunction, MTLCreateSystemDefaultDevice,
+-    MTLDepthStencilDescriptor, MTLDepthStencilState, MTLDevice, MTLDrawable, MTLGPUFamily,
+-    MTLLibrary, MTLLoadAction, MTLPixelFormat, MTLPrimitiveType, MTLRenderCommandEncoder,
+-    MTLRenderPassDescriptor, MTLRenderPipelineDescriptor, MTLRenderPipelineState,
+-    MTLResourceOptions, MTLStorageMode, MTLStoreAction, MTLTexture, MTLTextureDescriptor,
+-    MTLTextureUsage, MTLViewport,
++    MTLCullMode, MTLDepthClipMode, MTLDepthStencilDescriptor, MTLDepthStencilState, MTLDevice,
++    MTLDrawable, MTLGPUFamily, MTLLibrary, MTLLoadAction, MTLPixelFormat, MTLPrimitiveType,
++    MTLRenderCommandEncoder, MTLRenderPassDescriptor, MTLRenderPipelineDescriptor,
++    MTLRenderPipelineState, MTLResourceOptions, MTLScissorRect, MTLStorageMode, MTLStoreAction,
++    MTLTexture, MTLTextureDescriptor, MTLTextureUsage, MTLTriangleFillMode, MTLViewport,
++    MTLWinding,
+ };
+ #[cfg(any(test, feature = "bench-support", feature = "test-support"))]
+ use objc2_metal::{MTLBlitCommandEncoder, MTLOrigin, MTLRegion, MTLSize};
+@@ -717,6 +721,8 @@ impl MetalRenderer {
+             .context("creating command buffer")?;
+         let alpha = if self.opaque { 1. } else { 0. };
+         let depth_texture = self.depth_texture_matching(texture)?;
++        let custom_targets = custom_targets(texture);
++        self.prepare_custom_painters(scene, &command_buffer, custom_targets, viewport_size);
+ 
+         let command_encoder = new_command_encoder_for_texture(
+             &command_buffer,
+@@ -821,6 +827,13 @@ impl MetalRenderer {
                  PrimitiveBatch::NativeViews(range) => {
                      self.draw_native_views(range, instance_bindings, &command_encoder)
                  }
-+                // Custom painters are only supported by the wgpu renderer.
-+                PrimitiveBatch::Customs(_) => {}
++                PrimitiveBatch::Customs(range) => self.draw_customs(
++                    &scene.customs[range],
++                    custom_targets,
++                    viewport_size,
++                    depth_scale,
++                    &command_encoder,
++                ),
                  PrimitiveBatch::SubpixelSprites { .. } => unreachable!(),
              }
          }
+@@ -830,6 +843,87 @@ impl MetalRenderer {
+         Ok(command_buffer)
+     }
+ 
++    /// Lets each custom painter in the scene update its resources, once per
++    /// frame, before the render pass is encoded.
++    fn prepare_custom_painters(
++        &self,
++        scene: &Scene,
++        command_buffer: &ProtocolObject<dyn MTLCommandBuffer>,
++        targets: MetalCustomTargets,
++        viewport_size: Size<DevicePixels>,
++    ) {
++        if scene.customs.is_empty() {
++            return;
++        }
++        let prepare = MetalCustomPrepare {
++            device: &self.device,
++            command_buffer,
++            targets,
++            viewport_size,
++        };
++        let mut prepared = Vec::<*const ()>::new();
++        for custom in &scene.customs {
++            let Some(paint) = custom.painter.downcast_ref::<MetalCustomPaint>() else {
++                continue;
++            };
++            let key = Arc::as_ptr(&paint.0) as *const ();
++            if !prepared.contains(&key) {
++                prepared.push(key);
++                paint.0.prepare(&prepare);
++            }
++        }
++    }
++
++    /// Runs custom painters at their place in the drawing order, each clipped
++    /// to its visible bounds, then restores the state GPUI's own draws rely on.
++    fn draw_customs(
++        &self,
++        customs: &[PaintCustom],
++        targets: MetalCustomTargets,
++        viewport_size: Size<DevicePixels>,
++        depth_scale: f32,
++        command_encoder: &ProtocolObject<dyn MTLRenderCommandEncoder>,
++    ) {
++        let width = i32::from(viewport_size.width).max(0) as usize;
++        let height = i32::from(viewport_size.height).max(0) as usize;
++        let viewport = Bounds {
++            origin: Default::default(),
++            size: Size {
++                width: ScaledPixels(width as f32),
++                height: ScaledPixels(height as f32),
++            },
++        };
++        let mut painted = false;
++        for custom in customs {
++            let Some(paint) = custom.painter.downcast_ref::<MetalCustomPaint>() else {
++                continue;
++            };
++            let visible = custom
++                .bounds
++                .intersect(&custom.content_mask.bounds)
++                .intersect(&viewport);
++            let Some(scissor) = scissor_rect(visible, width, height) else {
++                continue;
++            };
++            command_encoder.setScissorRect(scissor);
++            command_encoder.setDepthStencilState(Some(&self.depth_test_state));
++            paint.0.paint(&MetalCustomPaintContext {
++                device: &self.device,
++                encoder: command_encoder,
++                bounds: custom.bounds,
++                visible_bounds: visible,
++                viewport_size,
++                targets,
++                depth_stencil_state: &self.depth_test_state,
++            });
++            painted = true;
++        }
++        if painted {
++            restore_after_custom_paint(command_encoder, viewport_size, depth_scale, width, height);
++            command_encoder.setDepthStencilState(Some(&self.depth_test_state));
++        }
++    }
++
+     fn depth_texture_matching(
+         &mut self,
+         target: &ProtocolObject<dyn MTLTexture>,
+@@ -1285,6 +1379,76 @@ impl MetalRenderer {
+     }
+ }
+ 
++/// What custom painters drawing into `texture` must agree with: GPUI's pass has
++/// no multisampling, and its depth attachment is tested with `Greater`
++/// (reversed Z), as `build_depth_stencil_state` sets up.
++fn custom_targets(texture: &ProtocolObject<dyn MTLTexture>) -> MetalCustomTargets {
++    MetalCustomTargets {
++        color_format: texture.pixelFormat(),
++        depth_format: MTLPixelFormat::Depth32Float,
++        depth_compare: MTLCompareFunction::Greater,
++        sample_count: 1,
++    }
++}
++
++/// The whole-pixel rectangle covering `visible`, within a `width`×`height`
++/// target, or `None` if it covers no pixel.
++fn scissor_rect(
++    visible: Bounds<ScaledPixels>,
++    width: usize,
++    height: usize,
++) -> Option<MTLScissorRect> {
++    let left = visible.origin.x.0.floor().max(0.0) as usize;
++    let top = visible.origin.y.0.floor().max(0.0) as usize;
++    let right = ((visible.origin.x.0 + visible.size.width.0).ceil().max(0.0) as usize).min(width);
++    let bottom =
++        ((visible.origin.y.0 + visible.size.height.0).ceil().max(0.0) as usize).min(height);
++    (right > left && bottom > top).then(|| MTLScissorRect {
++        x: left,
++        y: top,
++        width: right - left,
++        height: bottom - top,
++    })
++}
++
++/// Resets what a custom painter may have changed and GPUI does not set again
++/// for each draw: the scissor, the raster state, and the vertex bytes bound
++/// once per pass. Pipelines, per-primitive slots and the viewport are set by
++/// every batch; the caller rebinds the depth-stencil state.
++fn restore_after_custom_paint(
++    command_encoder: &ProtocolObject<dyn MTLRenderCommandEncoder>,
++    viewport_size: Size<DevicePixels>,
++    depth_scale: f32,
++    width: usize,
++    height: usize,
++) {
++    command_encoder.setScissorRect(MTLScissorRect {
++        x: 0,
++        y: 0,
++        width,
++        height,
++    });
++    command_encoder.setCullMode(MTLCullMode::None);
++    command_encoder.setFrontFacingWinding(MTLWinding::Clockwise);
++    command_encoder.setTriangleFillMode(MTLTriangleFillMode::Fill);
++    command_encoder.setDepthBias_slopeScale_clamp(0.0, 0.0, 0.0);
++    command_encoder.setDepthClipMode(MTLDepthClipMode::Clip);
++    // SAFETY: Metal copies both values, which match every vertex shader's
++    // `GlobalInputIndex_ViewportSize` and `GlobalInputIndex_DepthScale` arguments.
++    unsafe {
++        command_encoder.setVertexBytes_length_atIndex(
++            ptr::NonNull::from(&viewport_size).cast(),
++            mem::size_of_val(&viewport_size),
++            GlobalInputIndex::ViewportSize as usize,
++        );
++        command_encoder.setVertexBytes_length_atIndex(
++            ptr::NonNull::from(&depth_scale).cast(),
++            mem::size_of_val(&depth_scale),
++            GlobalInputIndex::DepthScale as usize,
++        );
++    }
++}
++
+ fn new_command_encoder_for_texture(
+     command_buffer: &ProtocolObject<dyn MTLCommandBuffer>,
+     texture: &ProtocolObject<dyn MTLTexture>,
+@@ -1781,6 +1945,127 @@ mod tests {
+         Ok(())
+     }
+ 
++    /// Fills whatever it is asked to paint with opaque green, counting calls.
++    #[derive(Default)]
++    struct SolidPainter {
++        prepares: std::sync::atomic::AtomicUsize,
++        paints: std::sync::atomic::AtomicUsize,
++        pipeline: Mutex<Option<Retained<ProtocolObject<dyn MTLRenderPipelineState>>>>,
++    }
++
++    impl crate::MetalCustomPainter for SolidPainter {
++        fn prepare(&self, cx: &MetalCustomPrepare<'_>) {
++            self.prepares
++                .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
++            let source = "#include <metal_stdlib>\n\
++                using namespace metal;\n\
++                vertex float4 solid_vertex(uint i [[vertex_id]]) {\n\
++                    return float4(float(i & 1) * 2.0 - 1.0, float(i >> 1) * 2.0 - 1.0, 0.0, 1.0);\n\
++                }\n\
++                fragment float4 solid_fragment() { return float4(0.0, 1.0, 0.0, 1.0); }\n";
++            let library = cx
++                .device
++                .newLibraryWithSource_options_error(&NSString::from_str(source), None)
++                .expect("compiling the test shader");
++            let descriptor = MTLRenderPipelineDescriptor::new();
++            for (name, vertex) in [("solid_vertex", true), ("solid_fragment", false)] {
++                let function = library
++                    .newFunctionWithName(&NSString::from_str(name))
++                    .expect("test shader function");
++                if vertex {
++                    descriptor.setVertexFunction(Some(&function));
++                } else {
++                    descriptor.setFragmentFunction(Some(&function));
++                }
++            }
++            cx.targets.configure(&descriptor);
++            *self.pipeline.lock() = Some(
++                cx.device
++                    .newRenderPipelineStateWithDescriptor_error(&descriptor)
++                    .expect("creating the test pipeline"),
++            );
++        }
++
++        fn paint(&self, cx: &MetalCustomPaintContext<'_>) {
++            self.paints
++                .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
++            let pipeline = self.pipeline.lock();
++            cx.encoder
++                .setRenderPipelineState(pipeline.as_ref().expect("prepared"));
++            // SAFETY: four vertices of a strip, with no buffers to read.
++            unsafe {
++                cx.encoder.drawPrimitives_vertexStart_vertexCount(
++                    MTLPrimitiveType::TriangleStrip,
++                    0,
++                    4,
++                );
++            }
++        }
++    }
++
++    #[test]
++    fn custom_painters_draw_in_order_within_their_bounds() -> Result<()> {
++        let rect = |x: f32, y: f32, width: f32, height: f32| Bounds {
++            origin: Point {
++                x: ScaledPixels(x),
++                y: ScaledPixels(y),
++            },
++            size: size(ScaledPixels(width), ScaledPixels(height)),
++        };
++        let painter = Arc::new(SolidPainter::default());
++        let paint = MetalCustomPaint::new(painter.clone());
++        let mut scene = Scene::default();
++        // One painter in two places, then an opaque quad over part of the first.
++        for bounds in [rect(0.0, 0.0, 16.0, 16.0), rect(0.0, 16.0, 16.0, 16.0)] {
++            scene.insert_primitive(PaintCustom {
++                order: 0,
++                bounds,
++                content_mask: ContentMask { bounds },
++                painter: paint.clone(),
++            });
++        }
++        let quad = rect(8.0, 0.0, 8.0, 8.0);
++        scene.insert_primitive(gpui::Quad {
++            bounds: quad,
++            content_mask: ContentMask { bounds: quad },
++            background: gpui::red().into(),
++            ..Default::default()
++        });
++        scene.finish();
++
++        let mut renderer =
++            MetalRenderer::new_headless(Arc::new(Mutex::new(InstanceBufferPool::default())))?;
++        let image =
++            renderer.render_scene_to_image(&scene, size(DevicePixels(32), DevicePixels(32)))?;
++
++        use std::sync::atomic::Ordering::Relaxed;
++        assert_eq!(painter.prepares.load(Relaxed), 1, "prepared once per frame");
++        assert_eq!(
++            painter.paints.load(Relaxed),
++            2,
++            "painted once per primitive"
++        );
++        let green = image::Rgba([0, 255, 0, 255]);
++        assert_eq!(*image.get_pixel(4, 4), green, "first primitive");
++        assert_eq!(*image.get_pixel(4, 28), green, "second primitive");
++        let covered = image.get_pixel(12, 4);
++        assert!(
++            covered[0] > 200 && covered[1] < 50,
++            "quad over the painter: {covered:?}"
++        );
++        assert_ne!(
++            *image.get_pixel(24, 4),
++            green,
++            "outside the painter's bounds"
++        );
++        assert_ne!(
++            *image.get_pixel(24, 28),
++            green,
++            "outside the painter's bounds"
++        );
++        Ok(())
++    }
++
+     #[test]
+     fn render_to_image_rejects_zero_sized_layer() -> Result<()> {
+         let mut renderer = MetalRenderer::new(Default::default(), false, false)?;
 diff --git a/crates/gpui_d3d11/src/custom_paint.rs b/crates/gpui_d3d11/src/custom_paint.rs
 new file mode 100644
-index 0000000..f229f65
+index 0000000000..f229f65827
 --- /dev/null
 +++ b/crates/gpui_d3d11/src/custom_paint.rs
 @@ -0,0 +1,82 @@
@@ -1684,7 +2521,7 @@ index 0000000..f229f65
 +    }
 +}
 diff --git a/crates/gpui_d3d11/src/directx_renderer.rs b/crates/gpui_d3d11/src/directx_renderer.rs
-index 00a2153..51bbb32 100644
+index 00a2153e65..51bbb32be0 100644
 --- a/crates/gpui_d3d11/src/directx_renderer.rs
 +++ b/crates/gpui_d3d11/src/directx_renderer.rs
 @@ -9,9 +9,10 @@ use std::{
@@ -1942,7 +2779,7 @@ index 00a2153..51bbb32 100644
  
  // https://learn.microsoft.com/en-us/windows/win32/api/d3d11/ns-d3d11-d3d11_blend_desc
 diff --git a/crates/gpui_d3d11/src/gpui_d3d11.rs b/crates/gpui_d3d11/src/gpui_d3d11.rs
-index ae8cac6..15ba4f4 100644
+index ae8cac6460..15ba4f42d1 100644
 --- a/crates/gpui_d3d11/src/gpui_d3d11.rs
 +++ b/crates/gpui_d3d11/src/gpui_d3d11.rs
 @@ -1,5 +1,6 @@
@@ -1963,7 +2800,7 @@ index ae8cac6..15ba4f4 100644
  pub use directx_renderer::D3D11Renderer;
  
 diff --git a/crates/gpui_wgpu/Cargo.toml b/crates/gpui_wgpu/Cargo.toml
-index 24cb714..eeecc58 100644
+index 24cb714b62..eeecc58500 100644
 --- a/crates/gpui_wgpu/Cargo.toml
 +++ b/crates/gpui_wgpu/Cargo.toml
 @@ -57,7 +57,7 @@ criterion.workspace = true
@@ -1977,7 +2814,7 @@ index 24cb714..eeecc58 100644
  name = "layout_line"
 diff --git a/crates/gpui_wgpu/src/custom_paint.rs b/crates/gpui_wgpu/src/custom_paint.rs
 new file mode 100644
-index 0000000..e18578d
+index 0000000000..e18578da67
 --- /dev/null
 +++ b/crates/gpui_wgpu/src/custom_paint.rs
 @@ -0,0 +1,100 @@
@@ -2082,7 +2919,7 @@ index 0000000..e18578d
 +    }
 +}
 diff --git a/crates/gpui_wgpu/src/gpui_wgpu.rs b/crates/gpui_wgpu/src/gpui_wgpu.rs
-index 29a79af..5f5d35f 100644
+index 29a79afc6e..5f5d35ffce 100644
 --- a/crates/gpui_wgpu/src/gpui_wgpu.rs
 +++ b/crates/gpui_wgpu/src/gpui_wgpu.rs
 @@ -1,9 +1,11 @@
@@ -2098,7 +2935,7 @@ index 29a79af..5f5d35f 100644
  pub use wgpu_atlas::*;
  pub use wgpu_context::*;
 diff --git a/crates/gpui_wgpu/src/wgpu_atlas.rs b/crates/gpui_wgpu/src/wgpu_atlas.rs
-index 10daa34..a394d3e 100644
+index 10daa34a0d..a394d3e12b 100644
 --- a/crates/gpui_wgpu/src/wgpu_atlas.rs
 +++ b/crates/gpui_wgpu/src/wgpu_atlas.rs
 @@ -449,6 +449,7 @@ impl WgpuAtlasTextures {
@@ -2110,7 +2947,7 @@ index 10daa34..a394d3e 100644
  
          let view = texture.create_view(&wgpu::TextureViewDescriptor::default());
 diff --git a/crates/gpui_wgpu/src/wgpu_renderer.rs b/crates/gpui_wgpu/src/wgpu_renderer.rs
-index e51e866..ab10973 100644
+index e51e8663bc..ab10973528 100644
 --- a/crates/gpui_wgpu/src/wgpu_renderer.rs
 +++ b/crates/gpui_wgpu/src/wgpu_renderer.rs
 @@ -1,4 +1,7 @@
@@ -2550,7 +3387,7 @@ index e51e866..ab10973 100644
 +    }
 +}
 diff --git a/rust-toolchain.toml b/rust-toolchain.toml
-index 87fb94c..3366a4f 100644
+index 87fb94c06a..3366a4fdb2 100644
 --- a/rust-toolchain.toml
 +++ b/rust-toolchain.toml
 @@ -1,5 +1,5 @@
