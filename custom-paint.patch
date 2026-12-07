@@ -1,0 +1,2562 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index a764545..6495c6c 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -4425,6 +4425,23 @@ version = "1.2.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "f27ae1dd37df86211c42e150270f82743308803d90a6f6e6651cd730d5e1732f"
+ 
++[[package]]
++name = "custom_paint_map"
++version = "0.1.0"
++dependencies = [
++ "anyhow",
++ "bytemuck",
++ "env_logger 0.11.8",
++ "find-msvc-tools",
++ "gpui",
++ "gpui_d3d11",
++ "gpui_platform",
++ "gpui_wgpu",
++ "image",
++ "log",
++ "windows 0.62.2",
++]
++
+ [[package]]
+ name = "cxx"
+ version = "1.0.187"
+@@ -11356,8 +11373,9 @@ checksum = "e5ce46fe64a9d73be07dcbe690a38ce1b293be448fd8ce1e6c1b8062c9f72c6a"
+ 
+ [[package]]
+ name = "naga"
+-version = "30.0.0"
+-source = "git+https://github.com/gfx-rs/wgpu?rev=40f4aac8ab1a6c7830f869a4eefd643322a897d5#40f4aac8ab1a6c7830f869a4eefd643322a897d5"
++version = "31.0.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "17ba9a16a6cd50901d4f029de1ad351bd014bcc23d883c66f1911b0f27b7f508"
+ dependencies = [
+  "arrayvec",
+  "bit-set 0.11.1",
+@@ -11381,13 +11399,14 @@ dependencies = [
+ 
+ [[package]]
+ name = "naga-types"
+-version = "30.0.0"
+-source = "git+https://github.com/gfx-rs/wgpu?rev=40f4aac8ab1a6c7830f869a4eefd643322a897d5#40f4aac8ab1a6c7830f869a4eefd643322a897d5"
++version = "31.0.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "2428c828d90a9e4a88a0ad1a1e963136a5ae7e852c3bd9c120d6e0cdafa80cc3"
+ dependencies = [
++ "bytemuck",
+  "hashbrown 0.17.1",
+  "indexmap 2.14.2",
+  "rustc-hash 1.1.0",
+- "thiserror 2.0.21",
+ ]
+ 
+ [[package]]
+@@ -20901,14 +20920,16 @@ checksum = "a751b3277700db47d3e574514de2eced5e54dc8a5436a3bf7a0b248b2cee16f3"
+ 
+ [[package]]
+ name = "wgpu"
+-version = "30.0.0"
+-source = "git+https://github.com/gfx-rs/wgpu?rev=40f4aac8ab1a6c7830f869a4eefd643322a897d5#40f4aac8ab1a6c7830f869a4eefd643322a897d5"
++version = "31.0.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "317ad7329421c30fe5a69a906f730dc07af8a20df6341d9289fcff9af7a9b4cf"
+ dependencies = [
+  "arrayvec",
+  "bitflags 2.13.1",
+  "bytemuck",
+  "cfg-if",
+  "cfg_aliases",
++ "concurrent-queue",
+  "document-features",
+  "hashbrown 0.17.1",
+  "js-sys",
+@@ -20929,8 +20950,9 @@ dependencies = [
+ 
+ [[package]]
+ name = "wgpu-core"
+-version = "30.0.0"
+-source = "git+https://github.com/gfx-rs/wgpu?rev=40f4aac8ab1a6c7830f869a4eefd643322a897d5#40f4aac8ab1a6c7830f869a4eefd643322a897d5"
++version = "31.0.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "6db6d9be1e22e62742c9471baaa551f6a24accc60ae49deb1c57e43555072827"
+ dependencies = [
+  "arrayvec",
+  "bit-set 0.11.1",
+@@ -20964,48 +20986,54 @@ dependencies = [
+ 
+ [[package]]
+ name = "wgpu-core-deps-apple"
+-version = "30.0.0"
+-source = "git+https://github.com/gfx-rs/wgpu?rev=40f4aac8ab1a6c7830f869a4eefd643322a897d5#40f4aac8ab1a6c7830f869a4eefd643322a897d5"
++version = "31.0.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "a7e39e024e1959e515a4f8d25a9b5210e0dc241d9fba1db8d1dd627dfa3f5b58"
+ dependencies = [
+  "wgpu-hal",
+ ]
+ 
+ [[package]]
+ name = "wgpu-core-deps-emscripten"
+-version = "30.0.0"
+-source = "git+https://github.com/gfx-rs/wgpu?rev=40f4aac8ab1a6c7830f869a4eefd643322a897d5#40f4aac8ab1a6c7830f869a4eefd643322a897d5"
++version = "31.0.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "dbc2a9ba7de68873a70ed524f73df471bd8feab47c60993cd265a397972f8dee"
+ dependencies = [
+  "wgpu-hal",
+ ]
+ 
+ [[package]]
+ name = "wgpu-core-deps-linux-android-bsd"
+-version = "30.0.0"
+-source = "git+https://github.com/gfx-rs/wgpu?rev=40f4aac8ab1a6c7830f869a4eefd643322a897d5#40f4aac8ab1a6c7830f869a4eefd643322a897d5"
++version = "31.0.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "6678f1b473c26671bcf09fe0e751e56e99a474292e5db391d4fbd459840c520b"
+ dependencies = [
+  "wgpu-hal",
+ ]
+ 
+ [[package]]
+ name = "wgpu-core-deps-wasm"
+-version = "30.0.0"
+-source = "git+https://github.com/gfx-rs/wgpu?rev=40f4aac8ab1a6c7830f869a4eefd643322a897d5#40f4aac8ab1a6c7830f869a4eefd643322a897d5"
++version = "31.0.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "87cd8f624ff9d4f905655470cce53738d745f59d68ed8da1909ffbe4e4ae39d7"
+ dependencies = [
+  "wgpu-hal",
+ ]
+ 
+ [[package]]
+ name = "wgpu-core-deps-windows"
+-version = "30.0.0"
+-source = "git+https://github.com/gfx-rs/wgpu?rev=40f4aac8ab1a6c7830f869a4eefd643322a897d5#40f4aac8ab1a6c7830f869a4eefd643322a897d5"
++version = "31.0.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "e74fbf1552b6da5fde02f849a941b88f3758e739f1a4d28eef9a5bce03b7a0c9"
+ dependencies = [
+  "wgpu-hal",
+ ]
+ 
+ [[package]]
+ name = "wgpu-hal"
+-version = "30.0.0"
+-source = "git+https://github.com/gfx-rs/wgpu?rev=40f4aac8ab1a6c7830f869a4eefd643322a897d5#40f4aac8ab1a6c7830f869a4eefd643322a897d5"
++version = "31.0.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "97ba5a341557bbb85a670e1f710ea500d069013d4add5b23eea7548a3755e2db"
+ dependencies = [
+  "android_system_properties",
+  "arrayvec",
+@@ -21040,6 +21068,7 @@ dependencies = [
+  "raw-window-handle",
+  "raw-window-metal",
+  "renderdoc-sys",
++ "scopeguard",
+  "smallvec",
+  "static_assertions",
+  "thiserror 2.0.21",
+@@ -21056,8 +21085,9 @@ dependencies = [
+ 
+ [[package]]
+ name = "wgpu-naga-bridge"
+-version = "30.0.0"
+-source = "git+https://github.com/gfx-rs/wgpu?rev=40f4aac8ab1a6c7830f869a4eefd643322a897d5#40f4aac8ab1a6c7830f869a4eefd643322a897d5"
++version = "31.0.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "c4f06350741a4f03d1e075819766f5424b5fd5dafa7b3d150db2d1bda3901229"
+ dependencies = [
+  "naga",
+  "wgpu-types",
+@@ -21065,8 +21095,9 @@ dependencies = [
+ 
+ [[package]]
+ name = "wgpu-sync"
+-version = "30.0.0"
+-source = "git+https://github.com/gfx-rs/wgpu?rev=40f4aac8ab1a6c7830f869a4eefd643322a897d5#40f4aac8ab1a6c7830f869a4eefd643322a897d5"
++version = "31.0.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "3d69b34b28350a5c6690d7023ebf72be32c9d1abed381045a0b6bdc067f20ba8"
+ dependencies = [
+  "cfg-if",
+  "lock_api",
+@@ -21078,8 +21109,9 @@ dependencies = [
+ 
+ [[package]]
+ name = "wgpu-types"
+-version = "30.0.0"
+-source = "git+https://github.com/gfx-rs/wgpu?rev=40f4aac8ab1a6c7830f869a4eefd643322a897d5#40f4aac8ab1a6c7830f869a4eefd643322a897d5"
++version = "31.0.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "0862eb6089dfbf04cf0a669346e700bd80299dba6c523c648b0d3fa57b155878"
+ dependencies = [
+  "bitflags 2.13.1",
+  "bytemuck",
+diff --git a/Cargo.toml b/Cargo.toml
+index 9865dbd..167c6bc 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -47,6 +47,7 @@ members = [
+     "crates/copilot_chat",
+     "crates/crashes",
+     "crates/credentials_provider",
++    "crates/custom_paint_map",
+     "crates/dap",
+     "crates/dap_adapters",
+     "crates/db",
+@@ -1018,9 +1019,9 @@ web-sys = "0.3"
+ web-time = "1.1.0"
+ webpki-roots = "1.0.10"
+ webrtc-sys = "0.3.23"
+-# 30.0.2 includes WebGPU transparency (wgpu#10507), but not the Vulkan surface-drop
+-# fix (wgpu#10230). Keep that fix and the WebGL resize fix (wgpu#10348) when updating.
+-wgpu = { git = "https://github.com/gfx-rs/wgpu", rev = "40f4aac8ab1a6c7830f869a4eefd643322a897d5", default-features = false }
++# 31.0.1 includes WebGPU transparency (wgpu#10507), the Vulkan surface-drop fix
++# (wgpu#10230) and the WebGL resize fix (wgpu#10348). Keep them when updating.
++wgpu = { version = "31.0.1", default-features = false }
+ which = "8"
+ windows-core = "0.62"
+ windows-registry = "0.6.0"
+diff --git a/crates/custom_paint_map/Cargo.toml b/crates/custom_paint_map/Cargo.toml
+new file mode 100644
+index 0000000..a67dadc
+--- /dev/null
++++ b/crates/custom_paint_map/Cargo.toml
+@@ -0,0 +1,33 @@
++[package]
++name = "custom_paint_map"
++version = "0.1.0"
++edition.workspace = true
++publish.workspace = true
++license = "Apache-2.0"
++description = "A tile map drawn by application GPU code inside GPUI's renderer, through Window::paint_custom"
++
++[lints]
++workspace = true
++
++[dependencies]
++anyhow.workspace = true
++bytemuck.workspace = true
++env_logger.workspace = true
++gpui.workspace = true
++gpui_platform = { workspace = true, features = ["font-kit", "wayland", "x11"] }
++image.workspace = true
++log.workspace = true
++
++[target.'cfg(not(target_os = "windows"))'.dependencies]
++gpui_wgpu.workspace = true
++
++[target.'cfg(target_os = "windows")'.dependencies]
++gpui_d3d11.workspace = true
++windows = { workspace = true, features = [
++    "Win32_Graphics_Direct3D",
++    "Win32_Graphics_Direct3D11",
++    "Win32_Graphics_Dxgi_Common",
++] }
++
++[target.'cfg(target_os = "windows")'.build-dependencies]
++find-msvc-tools.workspace = true
+diff --git a/crates/custom_paint_map/LICENSE-APACHE b/crates/custom_paint_map/LICENSE-APACHE
+new file mode 120000
+index 0000000..1cd601d
+--- /dev/null
++++ b/crates/custom_paint_map/LICENSE-APACHE
+@@ -0,0 +1 @@
++../../LICENSE-APACHE
+\ No newline at end of file
+diff --git a/crates/custom_paint_map/build.rs b/crates/custom_paint_map/build.rs
+new file mode 100644
+index 0000000..6573036
+--- /dev/null
++++ b/crates/custom_paint_map/build.rs
+@@ -0,0 +1,82 @@
++#![allow(clippy::disallowed_methods, reason = "build scripts are exempt")]
++
++//! Precompiles `src/map.hlsl` for the Direct3D 11 painter, as gpui_d3d11 does
++//! its own shaders: with the Windows SDK's `fxc.exe`, into `OUT_DIR`, where
++//! `include_bytes!` embeds the bytecode. Hosts without `fxc.exe` (cross
++//! `cargo check`) get empty placeholders, which cannot create shaders.
++
++use std::{env, path::PathBuf};
++
++/// (entry point, profile, output file)
++const STAGES: [(&str, &str, &str); 2] = [
++    ("map_vertex", "vs_4_1", "map_vs.cso"),
++    ("map_fragment", "ps_4_1", "map_ps.cso"),
++];
++
++fn main() {
++    println!("cargo:rerun-if-changed=build.rs");
++    println!("cargo:rerun-if-changed=src/map.hlsl");
++    println!("cargo:rerun-if-env-changed=GPUI_FXC_PATH");
++
++    if env::var("CARGO_CFG_TARGET_OS").map_or(true, |os| os != "windows") {
++        return;
++    }
++    let out_dir = PathBuf::from(env::var("OUT_DIR").unwrap());
++
++    #[cfg(windows)]
++    fxc::compile(&out_dir);
++
++    #[cfg(not(windows))]
++    for (_, _, file) in STAGES {
++        std::fs::write(out_dir.join(file), []).unwrap();
++    }
++}
++
++#[cfg(windows)]
++mod fxc {
++    use std::{
++        path::{Path, PathBuf},
++        process::Command,
++    };
++
++    pub fn compile(out_dir: &Path) {
++        let source =
++            PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap()).join("src/map.hlsl");
++        let optimization: &[&str] = if std::env::var_os("CARGO_CFG_DEBUG_ASSERTIONS").is_some() {
++            &["/Od", "/Zi"]
++        } else {
++            &["/O3"]
++        };
++        let fxc = find_fxc();
++        for (entry_point, profile, file) in super::STAGES {
++            let output = Command::new(&fxc)
++                .args(["/nologo", "/T", profile, "/E", entry_point, "/Fo"])
++                .arg(out_dir.join(file))
++                .args(optimization)
++                .arg(&source)
++                .output()
++                .unwrap_or_else(|e| panic!("running {}: {e}", fxc.display()));
++            if !output.status.success() {
++                panic!(
++                    "fxc failed for {entry_point}:\n{}",
++                    String::from_utf8_lossy(&output.stderr)
++                );
++            }
++        }
++    }
++
++    /// `GPUI_FXC_PATH`, as for gpui_d3d11, or the Windows SDK's `fxc.exe`.
++    fn find_fxc() -> PathBuf {
++        if let Ok(path) = std::env::var("GPUI_FXC_PATH")
++            && Path::new(&path).exists()
++        {
++            return PathBuf::from(path);
++        }
++        let arch = std::env::var("CARGO_CFG_TARGET_ARCH").unwrap();
++        let sdk = find_msvc_tools::find_windows_sdk(&arch).expect("Failed to find the Windows SDK");
++        sdk.path()
++            .map(|directory| directory.join("fxc.exe"))
++            .find(|path| path.is_file())
++            .expect("Failed to find fxc.exe in the Windows SDK. Set GPUI_FXC_PATH.")
++    }
++}
+diff --git a/crates/custom_paint_map/src/d3d11_painter.rs b/crates/custom_paint_map/src/d3d11_painter.rs
+new file mode 100644
+index 0000000..d092700
+--- /dev/null
++++ b/crates/custom_paint_map/src/d3d11_painter.rs
+@@ -0,0 +1,268 @@
++//! The map drawn with Direct3D 11 between GPUI's own draws, through
++//! `gpui_d3d11::D3D11CustomPainter`. The shaders are `map.hlsl`, compiled at
++//! build time.
++
++use std::any::Any;
++use std::sync::{Arc, Mutex};
++
++use anyhow::{Context as _, Result};
++use gpui_d3d11::{
++    D3D11CustomPaint, D3D11CustomPaintContext, D3D11CustomPainter, D3D11CustomPrepare,
++};
++use windows::Win32::Graphics::{
++    Direct3D::D3D_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP,
++    Direct3D11::{
++        D3D11_BIND_CONSTANT_BUFFER, D3D11_BIND_SHADER_RESOURCE, D3D11_BUFFER_DESC,
++        D3D11_COMPARISON_NEVER, D3D11_FILTER_MIN_LINEAR_MAG_POINT_MIP_LINEAR, D3D11_FLOAT32_MAX,
++        D3D11_SAMPLER_DESC, D3D11_SUBRESOURCE_DATA, D3D11_TEXTURE_ADDRESS_CLAMP,
++        D3D11_TEXTURE2D_DESC, D3D11_USAGE_DEFAULT, D3D11_USAGE_IMMUTABLE, ID3D11Buffer,
++        ID3D11Device, ID3D11PixelShader, ID3D11SamplerState, ID3D11ShaderResourceView,
++        ID3D11Texture2D, ID3D11VertexShader,
++    },
++    Dxgi::Common::{
++        DXGI_FORMAT, DXGI_FORMAT_R8_UINT, DXGI_FORMAT_R8G8B8A8_UNORM, DXGI_SAMPLE_DESC,
++    },
++};
++
++use crate::map::{Am1, MIP_LEVELS, TERRAINS, TILE, Tiles, ViewUniform};
++
++pub const BACKEND: &str = "Direct3D 11";
++
++const VERTEX_SHADER: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/map_vs.cso"));
++const PIXEL_SHADER: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/map_ps.cso"));
++
++/// The value to pass to `Window::paint_custom` every frame.
++pub fn new_paint(
++    map: Arc<Am1>,
++    tiles: Tiles,
++    view: Arc<Mutex<ViewUniform>>,
++) -> Arc<dyn Any + Send + Sync> {
++    D3D11CustomPaint::new(Arc::new(MapPainter {
++        map,
++        tiles,
++        view,
++        gpu: Mutex::new(None),
++    }))
++}
++
++struct Gpu {
++    /// The device these resources belong to. The renderer replaces its device
++    /// when it recovers from losing it, and then they must be made again.
++    device: ID3D11Device,
++    vertex_shader: ID3D11VertexShader,
++    pixel_shader: ID3D11PixelShader,
++    view_buffer: ID3D11Buffer,
++    /// The map's terrain, one `R8_UINT` texel per cell.
++    cells: ID3D11ShaderResourceView,
++    /// One layer per terrain, with mips.
++    atlas: ID3D11ShaderResourceView,
++    sampler: ID3D11SamplerState,
++    uploaded_view: Option<ViewUniform>,
++}
++
++// SAFETY: the renderer calls the painter only from the thread that draws the
++// window. The device is free-threaded; the immediate context, which is not, is
++// only reached through the renderer on that thread.
++unsafe impl Send for Gpu {}
++
++/// The map's GPU side. Shared between the view, which writes `view` while
++/// painting, and the renderer, which calls `prepare` and `paint`.
++struct MapPainter {
++    map: Arc<Am1>,
++    tiles: Tiles,
++    view: Arc<Mutex<ViewUniform>>,
++    gpu: Mutex<Option<Gpu>>,
++}
++
++impl MapPainter {
++    fn create_gpu(&self, device: &ID3D11Device) -> Result<Gpu> {
++        unsafe {
++            let mut vertex_shader = None;
++            device
++                .CreateVertexShader(VERTEX_SHADER, None, Some(&mut vertex_shader))
++                .context("creating the map vertex shader")?;
++            let mut pixel_shader = None;
++            device
++                .CreatePixelShader(PIXEL_SHADER, None, Some(&mut pixel_shader))
++                .context("creating the map pixel shader")?;
++
++            let mut view_buffer = None;
++            device.CreateBuffer(
++                &D3D11_BUFFER_DESC {
++                    ByteWidth: size_of::<ViewUniform>() as u32,
++                    Usage: D3D11_USAGE_DEFAULT,
++                    BindFlags: D3D11_BIND_CONSTANT_BUFFER.0 as u32,
++                    ..Default::default()
++                },
++                None,
++                Some(&mut view_buffer),
++            )?;
++
++            let map = &self.map;
++            let cells = create_texture(
++                device,
++                map.width,
++                map.height,
++                1,
++                1,
++                DXGI_FORMAT_R8_UINT,
++                &[D3D11_SUBRESOURCE_DATA {
++                    pSysMem: map.terrain.as_ptr().cast(),
++                    SysMemPitch: map.width,
++                    SysMemSlicePitch: 0,
++                }],
++            )?;
++
++            // Subresources go by layer, then by mip level within a layer. Not an
++            // sRGB format, to match the render target: values pass through as
++            // they are in the file, as GPUI's own image sprites do.
++            let levels: Vec<D3D11_SUBRESOURCE_DATA> = self
++                .tiles
++                .iter()
++                .flatten()
++                .map(|image| D3D11_SUBRESOURCE_DATA {
++                    pSysMem: image.as_raw().as_ptr().cast(),
++                    SysMemPitch: 4 * image.width(),
++                    SysMemSlicePitch: 0,
++                })
++                .collect();
++            let atlas = create_texture(
++                device,
++                TILE,
++                TILE,
++                MIP_LEVELS,
++                TERRAINS,
++                DXGI_FORMAT_R8G8B8A8_UNORM,
++                &levels,
++            )?;
++
++            // Nearest when magnified, so zoomed-in pixel art stays crisp;
++            // mipmapped when minified, so zoomed-out tiles do not shimmer.
++            let mut sampler = None;
++            device.CreateSamplerState(
++                &D3D11_SAMPLER_DESC {
++                    Filter: D3D11_FILTER_MIN_LINEAR_MAG_POINT_MIP_LINEAR,
++                    AddressU: D3D11_TEXTURE_ADDRESS_CLAMP,
++                    AddressV: D3D11_TEXTURE_ADDRESS_CLAMP,
++                    AddressW: D3D11_TEXTURE_ADDRESS_CLAMP,
++                    MipLODBias: 0.0,
++                    MaxAnisotropy: 1,
++                    ComparisonFunc: D3D11_COMPARISON_NEVER,
++                    BorderColor: [0.0; 4],
++                    MinLOD: 0.0,
++                    MaxLOD: D3D11_FLOAT32_MAX,
++                },
++                Some(&mut sampler),
++            )?;
++
++            Ok(Gpu {
++                device: device.clone(),
++                vertex_shader: vertex_shader.context("no vertex shader")?,
++                pixel_shader: pixel_shader.context("no pixel shader")?,
++                view_buffer: view_buffer.context("no view buffer")?,
++                cells,
++                atlas,
++                sampler: sampler.context("no sampler")?,
++                uploaded_view: None,
++            })
++        }
++    }
++}
++
++/// An immutable 2D texture (an array when `layers` > 1) and its shader view.
++unsafe fn create_texture(
++    device: &ID3D11Device,
++    width: u32,
++    height: u32,
++    mip_levels: u32,
++    layers: u32,
++    format: DXGI_FORMAT,
++    data: &[D3D11_SUBRESOURCE_DATA],
++) -> Result<ID3D11ShaderResourceView> {
++    anyhow::ensure!(data.len() == (mip_levels * layers) as usize);
++    let mut texture: Option<ID3D11Texture2D> = None;
++    let mut view = None;
++    unsafe {
++        device.CreateTexture2D(
++            &D3D11_TEXTURE2D_DESC {
++                Width: width,
++                Height: height,
++                MipLevels: mip_levels,
++                ArraySize: layers,
++                Format: format,
++                SampleDesc: DXGI_SAMPLE_DESC {
++                    Count: 1,
++                    Quality: 0,
++                },
++                Usage: D3D11_USAGE_IMMUTABLE,
++                BindFlags: D3D11_BIND_SHADER_RESOURCE.0 as u32,
++                CPUAccessFlags: 0,
++                MiscFlags: 0,
++            },
++            Some(data.as_ptr()),
++            Some(&mut texture),
++        )?;
++        // No description: the view covers every level and, for an array, every
++        // layer, as a Texture2DArray.
++        device.CreateShaderResourceView(&texture.context("no texture")?, None, Some(&mut view))?;
++    }
++    view.context("no texture view")
++}
++
++impl D3D11CustomPainter for MapPainter {
++    fn prepare(&self, cx: &D3D11CustomPrepare<'_>) {
++        let mut gpu = self.gpu.lock().unwrap();
++        if gpu.as_ref().is_some_and(|gpu| &gpu.device != cx.device) {
++            *gpu = None;
++        }
++        if gpu.is_none() {
++            match self.create_gpu(cx.device) {
++                Ok(created) => *gpu = Some(created),
++                Err(error) => {
++                    log::error!("creating the map's Direct3D 11 resources: {error:#}");
++                    return;
++                }
++            }
++        }
++        let Some(gpu) = gpu.as_mut() else {
++            return;
++        };
++        let view = *self.view.lock().unwrap();
++        if gpu.uploaded_view != Some(view) {
++            unsafe {
++                cx.context.UpdateSubresource(
++                    &gpu.view_buffer,
++                    0,
++                    None,
++                    (&raw const view).cast(),
++                    0,
++                    0,
++                );
++            }
++            gpu.uploaded_view = Some(view);
++        }
++    }
++
++    fn paint(&self, cx: &D3D11CustomPaintContext<'_>) {
++        let gpu = self.gpu.lock().unwrap();
++        let Some(gpu) = gpu.as_ref() else {
++            return;
++        };
++        let context = cx.context;
++        unsafe {
++            context.IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP);
++            context.IASetInputLayout(None);
++            context.VSSetShader(&gpu.vertex_shader, None);
++            context.PSSetShader(&gpu.pixel_shader, None);
++            context.PSSetConstantBuffers(0, Some(&[Some(gpu.view_buffer.clone())]));
++            context
++                .PSSetShaderResources(0, Some(&[Some(gpu.cells.clone()), Some(gpu.atlas.clone())]));
++            context.PSSetSamplers(0, Some(&[Some(gpu.sampler.clone())]));
++            // Opaque: the default blend state writes the shader's color as it is.
++            context.OMSetBlendState(None, None, 0xFFFF_FFFF);
++            context.Draw(4, 0);
++            // Leave no view of the map bound where GPUI's shaders look.
++            context.PSSetShaderResources(0, Some(&[None, None]));
++        }
++    }
++}
+diff --git a/crates/custom_paint_map/src/main.rs b/crates/custom_paint_map/src/main.rs
+new file mode 100644
+index 0000000..f44477e
+--- /dev/null
++++ b/crates/custom_paint_map/src/main.rs
+@@ -0,0 +1,230 @@
++//! A tile map drawn by application GPU code inside GPUI's own renderer, through
++//! `Window::paint_custom`: with Direct3D 11 on Windows
++//! (`gpui_d3d11::D3D11CustomPainter`) and with wgpu on Linux
++//! (`gpui_wgpu::WgpuCustomPainter`).
++//!
++//! The map is one quad. The fragment shader turns a pixel into a map cell, reads
++//! the cell's terrain and samples that terrain's layer of a texture array, so
++//! panning and zooming are a uniform write. Ordinary GPUI elements are painted
++//! over it to show that the drawing order holds.
++//!
++//! ```sh
++//! cargo run -p custom_paint_map -- <map.am1> <tiles.bmp>
++//! ```
++//!
++//! where `map.am1` is a Kharnographer map and `tiles.bmp` a QuestOR tile strip
++//! (1024×80, its top 32 pixels holding one 32×32 tile per terrain).
++
++mod map;
++
++#[cfg(target_os = "windows")]
++#[path = "d3d11_painter.rs"]
++mod painter;
++#[cfg(not(target_os = "windows"))]
++#[path = "wgpu_painter.rs"]
++mod painter;
++
++use std::any::Any;
++use std::sync::{Arc, Mutex};
++
++use gpui::{
++    App, Bounds, Context, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels, Point,
++    ScrollEvent, SharedString, Window, WindowBounds, WindowOptions, canvas, div, point, prelude::*,
++    px, rgb, rgba, size,
++};
++use gpui_platform::application;
++
++use map::{Am1, MIP_LEVELS, TERRAIN_NAMES, TILE, ViewUniform, read_am1, read_tiles};
++use painter::BACKEND;
++
++struct MapView {
++    map: Arc<Am1>,
++    /// Written while painting, read by the painter when the frame is drawn.
++    view: Arc<Mutex<ViewUniform>>,
++    /// The renderer's wrapper around the painter, for `Window::paint_custom`.
++    paint: Arc<dyn Any + Send + Sync>,
++    /// Map cell coordinates at the map element's top-left corner.
++    origin: Point<f32>,
++    /// Logical pixels per cell.
++    cell_px: f32,
++    drag_from: Option<(Point<Pixels>, Point<f32>)>,
++    hover: Option<(u32, u32)>,
++    map_bounds: Bounds<Pixels>,
++}
++
++impl MapView {
++    fn cell_at(&self, position: Point<Pixels>) -> Point<f32> {
++        let local = position - self.map_bounds.origin;
++        point(
++            self.origin.x + local.x.as_f32() / self.cell_px,
++            self.origin.y + local.y.as_f32() / self.cell_px,
++        )
++    }
++
++    fn on_mouse_down(&mut self, event: &MouseDownEvent, _: &mut Window, _: &mut Context<Self>) {
++        self.drag_from = Some((event.position, self.origin));
++    }
++
++    fn on_mouse_up(&mut self, _: &MouseUpEvent, _: &mut Window, _: &mut Context<Self>) {
++        self.drag_from = None;
++    }
++
++    fn on_mouse_move(&mut self, event: &MouseMoveEvent, _: &mut Window, cx: &mut Context<Self>) {
++        if let Some((start, origin)) = self.drag_from
++            && event.pressed_button == Some(MouseButton::Left)
++        {
++            let delta = event.position - start;
++            self.origin = point(
++                origin.x - delta.x.as_f32() / self.cell_px,
++                origin.y - delta.y.as_f32() / self.cell_px,
++            );
++        }
++        let cell = self.cell_at(event.position);
++        self.hover = self.map.terrain_at(cell.x, cell.y).map(|(x, y, _)| (x, y));
++        cx.notify();
++    }
++
++    fn on_scroll(&mut self, event: &ScrollEvent, window: &mut Window, cx: &mut Context<Self>) {
++        let delta = event.delta.pixel_delta(window.line_height());
++        if event.modifiers.control || event.modifiers.platform {
++            // Zoom about the cell under the cursor.
++            let anchor = self.cell_at(event.position);
++            let factor = (delta.y.as_f32() / 200.0).exp();
++            self.cell_px = (self.cell_px * factor).clamp(1.0, 256.0);
++            let local = event.position - self.map_bounds.origin;
++            self.origin = point(
++                anchor.x - local.x.as_f32() / self.cell_px,
++                anchor.y - local.y.as_f32() / self.cell_px,
++            );
++        } else {
++            self.origin = point(
++                self.origin.x - delta.x.as_f32() / self.cell_px,
++                self.origin.y - delta.y.as_f32() / self.cell_px,
++            );
++        }
++        cx.notify();
++    }
++}
++
++impl Render for MapView {
++    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
++        let paint = self.paint.clone();
++        let view = self.view.clone();
++        let map_size = [self.map.width, self.map.height];
++        let origin = self.origin;
++        let cell_px = self.cell_px;
++        let entity = cx.entity();
++        let hover: SharedString = match self.hover {
++            Some((x, y)) => {
++                let terrain = self.map.terrain[(y * self.map.width + x) as usize];
++                format!("({}, {}) {}", x + 1, y + 1, TERRAIN_NAMES[terrain as usize]).into()
++            }
++            None => "off the map".into(),
++        };
++
++        div()
++            .size_full()
++            .relative()
++            .bg(rgb(0x202020))
++            .child(
++                canvas(
++                    move |bounds, _, cx| {
++                        entity.update(cx, |view, _| view.map_bounds = bounds);
++                    },
++                    move |bounds, (), window, _| {
++                        let scale = window.scale_factor();
++                        let tiles_per_pixel = 1.0 / (cell_px * scale);
++                        let texels_per_pixel = TILE as f32 * tiles_per_pixel;
++                        *view.lock().unwrap() = ViewUniform {
++                            origin: [origin.x, origin.y],
++                            bounds_origin: [
++                                bounds.origin.x.as_f32() * scale,
++                                bounds.origin.y.as_f32() * scale,
++                            ],
++                            tiles_per_pixel,
++                            atlas_lod: texels_per_pixel.log2().clamp(0.0, (MIP_LEVELS - 1) as f32),
++                            map_size,
++                        };
++                        window.paint_custom(bounds, paint.clone());
++                    },
++                )
++                .size_full(),
++            )
++            .on_mouse_down(MouseButton::Left, cx.listener(Self::on_mouse_down))
++            .on_mouse_up(MouseButton::Left, cx.listener(Self::on_mouse_up))
++            .on_mouse_move(cx.listener(Self::on_mouse_move))
++            .on_scroll(cx.listener(Self::on_scroll))
++            // Ordinary GPUI elements over the map: a translucent panel, text, and
++            // an opaque box. They must cover the map.
++            .child(
++                div()
++                    .absolute()
++                    .top_4()
++                    .left_4()
++                    .p_3()
++                    .rounded_lg()
++                    .bg(rgba(0x000000c0))
++                    .text_color(rgb(0xffffff))
++                    .text_sm()
++                    .flex()
++                    .flex_col()
++                    .gap_1()
++                    .child(format!(
++                        "Custom-paint map ({BACKEND}): one quad, one fragment shader"
++                    ))
++                    .child("Drag or scroll to pan, Ctrl+wheel to zoom")
++                    .child(format!("{:.1} px per cell", self.cell_px))
++                    .child(hover),
++            )
++            .child(
++                div()
++                    .absolute()
++                    .bottom_4()
++                    .right_4()
++                    .size_24()
++                    .rounded_md()
++                    .border_2()
++                    .border_color(rgb(0xffffff))
++                    .bg(rgb(0x3060c0))
++                    .shadow_lg(),
++            )
++    }
++}
++
++fn main() {
++    env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("warn")).init();
++    let args: Vec<String> = std::env::args().collect();
++    let (Some(map_path), Some(tiles_path)) = (args.get(1), args.get(2)) else {
++        eprintln!("usage: custom_paint_map <map.am1> <tiles.bmp>");
++        std::process::exit(2);
++    };
++    let map = read_am1(map_path).expect("reading the map");
++    let tiles = read_tiles(tiles_path).expect("reading the tiles");
++    let map = Arc::new(map);
++    let view = Arc::new(Mutex::new(ViewUniform::default()));
++    let paint = painter::new_paint(map.clone(), tiles, view.clone());
++
++    application().run(move |cx: &mut App| {
++        let bounds = Bounds::centered(None, size(px(1100.), px(800.)), cx);
++        cx.open_window(
++            WindowOptions {
++                window_bounds: Some(WindowBounds::Windowed(bounds)),
++                ..Default::default()
++            },
++            move |_, cx| {
++                cx.new(|_| MapView {
++                    map,
++                    view,
++                    paint,
++                    origin: point(0.0, 0.0),
++                    cell_px: 32.0,
++                    drag_from: None,
++                    hover: None,
++                    map_bounds: Bounds::default(),
++                })
++            },
++        )
++        .detach_and_log_err(cx);
++        cx.activate(true);
++    });
++}
+diff --git a/crates/custom_paint_map/src/map.hlsl b/crates/custom_paint_map/src/map.hlsl
+new file mode 100644
+index 0000000..2cda279
+--- /dev/null
++++ b/crates/custom_paint_map/src/map.hlsl
+@@ -0,0 +1,40 @@
++// The map as one quad, for Direct3D 11: the HLSL twin of map.wgsl.
++//
++// The fragment shader turns a pixel into a map cell, reads the cell's terrain
++// from an R8_UINT texture the size of the map, and samples that terrain's layer
++// of the tile atlas. Compiled at build time with fxc (see build.rs).
++
++cbuffer View : register(b0) {
++    float2 origin;          // map cell coordinates at the element's top-left pixel
++    float2 bounds_origin;   // the element's top-left corner, in physical pixels
++    float tiles_per_pixel;
++    float atlas_lod;
++    uint2 map_size;
++};
++
++Texture2D<uint> cells : register(t0);
++Texture2DArray<float4> atlas : register(t1);
++SamplerState atlas_sampler : register(s0);
++
++// Gamma-encoded, like every color GPUI writes: the target is not an sRGB format.
++static const float4 BACKGROUND = float4(0.043, 0.051, 0.063, 1.0);
++
++// A quad covering clip space. The scissor rectangle keeps it inside the element,
++// and z is irrelevant: the renderer pins the viewport's depth range to this
++// primitive's place in the drawing order.
++float4 map_vertex(uint index : SV_VertexID) : SV_Position {
++    float x = float(index & 1) * 2.0 - 1.0;
++    float y = float(index >> 1) * 2.0 - 1.0;
++    return float4(x, y, 0.0, 1.0);
++}
++
++float4 map_fragment(float4 frag : SV_Position) : SV_Target {
++    float2 map_pos = origin + (frag.xy - bounds_origin) * tiles_per_pixel;
++    float2 cell = floor(map_pos);
++    if (cell.x < 0.0 || cell.y < 0.0 || cell.x >= float(map_size.x) || cell.y >= float(map_size.y)) {
++        return BACKGROUND;
++    }
++    uint terrain = cells.Load(int3(int2(cell), 0));
++    float2 uv = map_pos - cell;
++    return atlas.SampleLevel(atlas_sampler, float3(uv, float(terrain)), atlas_lod);
++}
+diff --git a/crates/custom_paint_map/src/map.rs b/crates/custom_paint_map/src/map.rs
+new file mode 100644
+index 0000000..8bedd6a
+--- /dev/null
++++ b/crates/custom_paint_map/src/map.rs
+@@ -0,0 +1,117 @@
++//! The map and its tiles, as both painters receive them.
++
++use bytemuck::{Pod, Zeroable};
++
++/// The side of a tile, in texels.
++pub const TILE: u32 = 32;
++/// The number of terrains, and of layers in the tile atlas.
++pub const TERRAINS: u32 = 18;
++/// Mip levels of each tile: 32, 16, 8, 4, 2, 1.
++pub const MIP_LEVELS: u32 = 6;
++
++pub const TERRAIN_NAMES: [&str; TERRAINS as usize] = [
++    "Unknown",
++    "Water",
++    "Open",
++    "Field",
++    "Rough",
++    "Forest",
++    "Heavy Forest",
++    "Jungle",
++    "Barren",
++    "Desert",
++    "Mountain",
++    "Hill",
++    "Marsh",
++    "Swamp",
++    "Road",
++    "Village",
++    "Town",
++    "City",
++];
++
++/// A Kharnographer map: one terrain index (0–17) per cell, row by row.
++pub struct Am1 {
++    pub width: u32,
++    pub height: u32,
++    pub terrain: Vec<u8>,
++}
++
++impl Am1 {
++    /// The terrain at a cell, if the cell is on the map.
++    pub fn terrain_at(&self, x: f32, y: f32) -> Option<(u32, u32, u8)> {
++        if x < 0.0 || y < 0.0 || x as u32 >= self.width || y as u32 >= self.height {
++            return None;
++        }
++        let (x, y) = (x as u32, y as u32);
++        Some((x, y, self.terrain[(y * self.width + x) as usize]))
++    }
++}
++
++/// Reads the header and the terrain of each sector (Kharnographer's
++/// docs/AM1_FORMAT.md): four header lines, then four lines per sector of which
++/// the first is the terrain code, 1–18.
++pub fn read_am1(path: &str) -> anyhow::Result<Am1> {
++    let bytes = std::fs::read(path)?;
++    let text = String::from_utf8_lossy(&bytes);
++    let lines: Vec<&str> = text.split("\r\n").collect();
++    let width: u32 = lines[1].trim().parse()?;
++    let height: u32 = lines[2].trim().parse()?;
++    let mut terrain = Vec::with_capacity((width * height) as usize);
++    for sector in 0..(width * height) as usize {
++        let code: u8 = lines[4 + sector * 4].trim().parse()?;
++        anyhow::ensure!(
++            (1..=18).contains(&code),
++            "terrain {code} at sector {sector}"
++        );
++        terrain.push(code - 1);
++    }
++    Ok(Am1 {
++        width,
++        height,
++        terrain,
++    })
++}
++
++/// Each terrain's tile, followed by its smaller mip levels.
++pub type Tiles = Vec<Vec<image::RgbaImage>>;
++
++/// One 32×32 RGBA tile per terrain from a QuestOR strip, with its mip chain.
++///
++/// The strip's slots follow Kharnographer's terrain order, except that slot 14
++/// is empty: QuestOR draws roads as strokes over it, as Kharnographer does.
++pub fn read_tiles(path: &str) -> anyhow::Result<Tiles> {
++    let strip = image::open(path)?.to_rgba8();
++    anyhow::ensure!(strip.width() >= TERRAINS * TILE && strip.height() >= TILE);
++    Ok((0..TERRAINS)
++        .map(|layer| {
++            let base = image::imageops::crop_imm(&strip, layer * TILE, 0, TILE, TILE).to_image();
++            let mut chain = vec![base];
++            for level in 1..MIP_LEVELS {
++                let side = TILE >> level;
++                let next = image::imageops::resize(
++                    &chain[0],
++                    side,
++                    side,
++                    image::imageops::FilterType::Triangle,
++                );
++                chain.push(next);
++            }
++            chain
++        })
++        .collect())
++}
++
++/// The shaders' view of the map. Must match `View` in `map.wgsl` and `map.hlsl`.
++#[repr(C)]
++#[derive(Clone, Copy, Debug, Default, PartialEq, Pod, Zeroable)]
++pub struct ViewUniform {
++    /// Map cell coordinates at the element's top-left pixel. Fractional.
++    pub origin: [f32; 2],
++    /// The element's top-left corner, in physical pixels.
++    pub bounds_origin: [f32; 2],
++    pub tiles_per_pixel: f32,
++    /// The atlas mip level to sample: log2 of texels per pixel.
++    pub atlas_lod: f32,
++    pub map_size: [u32; 2],
++}
+diff --git a/crates/custom_paint_map/src/map.wgsl b/crates/custom_paint_map/src/map.wgsl
+new file mode 100644
+index 0000000..175af41
+--- /dev/null
++++ b/crates/custom_paint_map/src/map.wgsl
+@@ -0,0 +1,39 @@
++struct View {
++    origin: vec2<f32>,
++    bounds_origin: vec2<f32>,
++    tiles_per_pixel: f32,
++    atlas_lod: f32,
++    map_size: vec2<u32>,
++}
++
++@group(0) @binding(0) var<uniform> view: View;
++@group(0) @binding(1) var<storage, read> cells: array<u32>;
++@group(0) @binding(2) var atlas: texture_2d_array<f32>;
++@group(0) @binding(3) var atlas_sampler: sampler;
++
++// Gamma-encoded, like every color GPUI writes: the target is not an sRGB format.
++const BACKGROUND = vec4<f32>(0.043, 0.051, 0.063, 1.0);
++
++// A quad covering clip space. The scissor rectangle keeps it inside the element,
++// and z is irrelevant: the renderer pins the viewport's depth range to this
++// primitive's place in the drawing order.
++@vertex
++fn vs_main(@builtin(vertex_index) index: u32) -> @builtin(position) vec4<f32> {
++    let x = f32(index & 1u) * 2.0 - 1.0;
++    let y = f32(index >> 1u) * 2.0 - 1.0;
++    return vec4<f32>(x, y, 0.0, 1.0);
++}
++
++@fragment
++fn fs_main(@builtin(position) frag: vec4<f32>) -> @location(0) vec4<f32> {
++    let map_pos = view.origin + (frag.xy - view.bounds_origin) * view.tiles_per_pixel;
++    let cell = floor(map_pos);
++    if cell.x < 0.0 || cell.y < 0.0
++        || cell.x >= f32(view.map_size.x) || cell.y >= f32(view.map_size.y) {
++        return BACKGROUND;
++    }
++    let index = u32(cell.y) * view.map_size.x + u32(cell.x);
++    let terrain = (cells[index >> 2u] >> ((index & 3u) * 8u)) & 0xFFu;
++    let uv = map_pos - cell;
++    return textureSampleLevel(atlas, atlas_sampler, uv, terrain, view.atlas_lod);
++}
+diff --git a/crates/custom_paint_map/src/wgpu_painter.rs b/crates/custom_paint_map/src/wgpu_painter.rs
+new file mode 100644
+index 0000000..266b2ec
+--- /dev/null
++++ b/crates/custom_paint_map/src/wgpu_painter.rs
+@@ -0,0 +1,266 @@
++//! The map drawn with wgpu inside GPUI's main render pass, through
++//! `gpui_wgpu::WgpuCustomPainter`. The shader is `map.wgsl`.
++
++use std::any::Any;
++use std::sync::{Arc, Mutex};
++
++use gpui_wgpu::{WgpuCustomPaint, WgpuCustomPaintInfo, WgpuCustomPainter, WgpuCustomPrepare, wgpu};
++
++use crate::map::{Am1, MIP_LEVELS, TERRAINS, TILE, Tiles, ViewUniform};
++
++pub const BACKEND: &str = "wgpu";
++
++/// The value to pass to `Window::paint_custom` every frame.
++pub fn new_paint(
++    map: Arc<Am1>,
++    tiles: Tiles,
++    view: Arc<Mutex<ViewUniform>>,
++) -> Arc<dyn Any + Send + Sync> {
++    WgpuCustomPaint::new(Arc::new(MapPainter {
++        map,
++        tiles,
++        view,
++        gpu: Mutex::new(None),
++    }))
++}
++
++struct Gpu {
++    pipeline: wgpu::RenderPipeline,
++    bind_group: wgpu::BindGroup,
++    view_buffer: wgpu::Buffer,
++    uploaded_view: ViewUniform,
++}
++
++/// The map's GPU side. Shared between the view, which sets [`Self::view`] while
++/// painting, and the renderer, which calls `prepare` and `paint`.
++struct MapPainter {
++    map: Arc<Am1>,
++    tiles: Tiles,
++    view: Arc<Mutex<ViewUniform>>,
++    gpu: Mutex<Option<Gpu>>,
++}
++
++impl MapPainter {
++    fn create_gpu(&self, cx: &mut WgpuCustomPrepare<'_>) -> Gpu {
++        let device = cx.device;
++        let queue = cx.queue;
++
++        // One byte per cell, four to a word.
++        let mut packed = vec![0u32; self.map.terrain.len().div_ceil(4)];
++        for (index, terrain) in self.map.terrain.iter().enumerate() {
++            packed[index / 4] |= (*terrain as u32) << ((index % 4) * 8);
++        }
++        let cell_buffer = device.create_buffer(&wgpu::BufferDescriptor {
++            label: Some("map cells"),
++            size: (packed.len() * 4) as u64,
++            usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_DST,
++            mapped_at_creation: false,
++        });
++        queue.write_buffer(&cell_buffer, 0, bytemuck::cast_slice(&packed));
++
++        let view_buffer = device.create_buffer(&wgpu::BufferDescriptor {
++            label: Some("map view"),
++            size: size_of::<ViewUniform>() as u64,
++            usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
++            mapped_at_creation: false,
++        });
++
++        // Not an sRGB format, to match the render target: values pass through as
++        // they are in the file, as GPUI's own image sprites do.
++        let atlas = device.create_texture(&wgpu::TextureDescriptor {
++            label: Some("map atlas"),
++            size: wgpu::Extent3d {
++                width: TILE,
++                height: TILE,
++                depth_or_array_layers: TERRAINS,
++            },
++            mip_level_count: MIP_LEVELS,
++            sample_count: 1,
++            dimension: wgpu::TextureDimension::D2,
++            format: wgpu::TextureFormat::Rgba8Unorm,
++            usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
++            view_formats: &[],
++            // Bound as an array even on devices that fix the view dimension at
++            // creation.
++            texture_binding_view_dimension: Some(wgpu::TextureViewDimension::D2Array),
++        });
++        for (layer, chain) in self.tiles.iter().enumerate() {
++            for (level, image) in chain.iter().enumerate() {
++                queue.write_texture(
++                    wgpu::TexelCopyTextureInfo {
++                        texture: &atlas,
++                        mip_level: level as u32,
++                        origin: wgpu::Origin3d {
++                            x: 0,
++                            y: 0,
++                            z: layer as u32,
++                        },
++                        aspect: wgpu::TextureAspect::All,
++                    },
++                    image.as_raw(),
++                    wgpu::TexelCopyBufferLayout {
++                        offset: 0,
++                        bytes_per_row: Some(4 * image.width()),
++                        rows_per_image: Some(image.height()),
++                    },
++                    wgpu::Extent3d {
++                        width: image.width(),
++                        height: image.height(),
++                        depth_or_array_layers: 1,
++                    },
++                );
++            }
++        }
++        let atlas_view = atlas.create_view(&wgpu::TextureViewDescriptor {
++            dimension: Some(wgpu::TextureViewDimension::D2Array),
++            ..Default::default()
++        });
++        // Nearest when magnified, so zoomed-in pixel art stays crisp; mipmapped
++        // when minified, so zoomed-out tiles do not shimmer.
++        let sampler = device.create_sampler(&wgpu::SamplerDescriptor {
++            label: Some("map atlas"),
++            address_mode_u: wgpu::AddressMode::ClampToEdge,
++            address_mode_v: wgpu::AddressMode::ClampToEdge,
++            mag_filter: wgpu::FilterMode::Nearest,
++            min_filter: wgpu::FilterMode::Linear,
++            mipmap_filter: wgpu::MipmapFilterMode::Linear,
++            ..Default::default()
++        });
++
++        let fragment = wgpu::ShaderStages::FRAGMENT;
++        let layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
++            label: Some("map"),
++            entries: &[
++                wgpu::BindGroupLayoutEntry {
++                    binding: 0,
++                    visibility: fragment,
++                    ty: wgpu::BindingType::Buffer {
++                        ty: wgpu::BufferBindingType::Uniform,
++                        has_dynamic_offset: false,
++                        min_binding_size: None,
++                    },
++                    count: None,
++                },
++                wgpu::BindGroupLayoutEntry {
++                    binding: 1,
++                    visibility: fragment,
++                    ty: wgpu::BindingType::Buffer {
++                        ty: wgpu::BufferBindingType::Storage { read_only: true },
++                        has_dynamic_offset: false,
++                        min_binding_size: None,
++                    },
++                    count: None,
++                },
++                wgpu::BindGroupLayoutEntry {
++                    binding: 2,
++                    visibility: fragment,
++                    ty: wgpu::BindingType::Texture {
++                        multisampled: false,
++                        sample_type: wgpu::TextureSampleType::Float { filterable: true },
++                        view_dimension: wgpu::TextureViewDimension::D2Array,
++                    },
++                    count: None,
++                },
++                wgpu::BindGroupLayoutEntry {
++                    binding: 3,
++                    visibility: fragment,
++                    ty: wgpu::BindingType::Sampler(wgpu::SamplerBindingType::Filtering),
++                    count: None,
++                },
++            ],
++        });
++        let bind_group = device.create_bind_group(&wgpu::BindGroupDescriptor {
++            label: Some("map"),
++            layout: &layout,
++            entries: &[
++                wgpu::BindGroupEntry {
++                    binding: 0,
++                    resource: view_buffer.as_entire_binding(),
++                },
++                wgpu::BindGroupEntry {
++                    binding: 1,
++                    resource: cell_buffer.as_entire_binding(),
++                },
++                wgpu::BindGroupEntry {
++                    binding: 2,
++                    resource: wgpu::BindingResource::TextureView(&atlas_view),
++                },
++                wgpu::BindGroupEntry {
++                    binding: 3,
++                    resource: wgpu::BindingResource::Sampler(&sampler),
++                },
++            ],
++        });
++
++        let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
++            label: Some("map"),
++            source: wgpu::ShaderSource::Wgsl(include_str!("map.wgsl").into()),
++        });
++        let pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
++            label: Some("map"),
++            bind_group_layouts: &[Some(&layout)],
++            immediate_size: 0,
++        });
++        let pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
++            label: Some("map"),
++            layout: Some(&pipeline_layout),
++            vertex: wgpu::VertexState {
++                module: &shader,
++                entry_point: Some("vs_main"),
++                compilation_options: Default::default(),
++                buffers: &[],
++            },
++            fragment: Some(wgpu::FragmentState {
++                module: &shader,
++                entry_point: Some("fs_main"),
++                compilation_options: Default::default(),
++                targets: &[Some(wgpu::ColorTargetState {
++                    format: cx.targets.color_format,
++                    blend: None,
++                    write_mask: wgpu::ColorWrites::ALL,
++                })],
++            }),
++            primitive: wgpu::PrimitiveState {
++                topology: wgpu::PrimitiveTopology::TriangleStrip,
++                ..Default::default()
++            },
++            depth_stencil: Some(cx.targets.depth_stencil_state()),
++            multisample: wgpu::MultisampleState {
++                count: cx.targets.sample_count,
++                ..Default::default()
++            },
++            multiview_mask: None,
++            cache: None,
++        });
++
++        Gpu {
++            pipeline,
++            bind_group,
++            view_buffer,
++            uploaded_view: ViewUniform::default(),
++        }
++    }
++}
++
++impl WgpuCustomPainter for MapPainter {
++    fn prepare(&self, cx: &mut WgpuCustomPrepare<'_>) {
++        let mut gpu = self.gpu.lock().unwrap();
++        let gpu = gpu.get_or_insert_with(|| self.create_gpu(cx));
++        let view = *self.view.lock().unwrap();
++        if view != gpu.uploaded_view {
++            cx.queue
++                .write_buffer(&gpu.view_buffer, 0, bytemuck::bytes_of(&view));
++            gpu.uploaded_view = view;
++        }
++    }
++
++    fn paint(&self, pass: &mut wgpu::RenderPass<'_>, _info: &WgpuCustomPaintInfo) {
++        let gpu = self.gpu.lock().unwrap();
++        let Some(gpu) = gpu.as_ref() else {
++            return;
++        };
++        pass.set_pipeline(&gpu.pipeline);
++        pass.set_bind_group(0, &gpu.bind_group, &[]);
++        pass.draw(0..4, 0..1);
++    }
++}
+diff --git a/crates/gpui/src/scene.rs b/crates/gpui/src/scene.rs
+index b9f2d82..1d08157 100644
+--- a/crates/gpui/src/scene.rs
++++ b/crates/gpui/src/scene.rs
+@@ -63,6 +63,7 @@ pub struct Scene {
+     pub subpixel_sprites: Vec<SubpixelSprite>,
+     pub polychrome_sprites: Vec<PolychromeSprite>,
+     pub surfaces: Vec<PaintSurface>,
++    pub customs: Vec<PaintCustom>,
+     pub native_views: Vec<PaintNativeView>,
+     animations: Vec<SpriteAnimation>,
+ }
+@@ -82,6 +83,7 @@ impl Scene {
+         self.subpixel_sprites.clear();
+         self.polychrome_sprites.clear();
+         self.surfaces.clear();
++        self.customs.clear();
+         self.native_views.clear();
+         self.animations.clear();
+     }
+@@ -276,6 +278,10 @@ impl Scene {
+                 surface.order = order;
+                 self.surfaces.push(surface);
+             }
++            Primitive::Custom(mut custom) => {
++                custom.order = order;
++                self.customs.push(custom);
++            }
+             Primitive::NativeView(native_view) => self.native_views.push(PaintNativeView {
+                 order,
+                 ..native_view
+@@ -320,6 +326,7 @@ impl Scene {
+             (sprite.order, sprite.tile.texture_id.index)
+         });
+         self.surfaces.sort_by_key(|surface| surface.order);
++        self.customs.sort_by_key(|custom| custom.order);
+         self.native_views
+             .sort_by_key(|native_view| native_view.order);
+         self.keep_first_painted_native_views();
+@@ -387,6 +394,8 @@ impl Scene {
+             polychrome_sprites_iter: self.polychrome_sprites.iter().peekable(),
+             surfaces_start: 0,
+             surfaces_iter: self.surfaces.iter().peekable(),
++            customs_start: 0,
++            customs_iter: self.customs.iter().peekable(),
+             native_views_start: 0,
+             native_views_iter: self.native_views.iter().peekable(),
+         }
+@@ -462,6 +471,7 @@ pub(crate) enum PrimitiveKind {
+     SubpixelSprite,
+     PolychromeSprite,
+     Surface,
++    Custom,
+     NativeView,
+ }
+ 
+@@ -499,6 +509,7 @@ pub enum Primitive {
+     SubpixelSprite(SubpixelSprite),
+     PolychromeSprite(PolychromeSprite),
+     Surface(PaintSurface),
++    Custom(PaintCustom),
+     NativeView(PaintNativeView),
+ }
+ 
+@@ -514,6 +525,7 @@ impl Primitive {
+             Primitive::SubpixelSprite(_) => PrimitiveKind::SubpixelSprite,
+             Primitive::PolychromeSprite(_) => PrimitiveKind::PolychromeSprite,
+             Primitive::Surface(_) => PrimitiveKind::Surface,
++            Primitive::Custom(_) => PrimitiveKind::Custom,
+             Primitive::NativeView(_) => PrimitiveKind::NativeView,
+         }
+     }
+@@ -528,6 +540,7 @@ impl Primitive {
+             Primitive::SubpixelSprite(sprite) => &sprite.bounds,
+             Primitive::PolychromeSprite(sprite) => &sprite.bounds,
+             Primitive::Surface(surface) => &surface.bounds,
++            Primitive::Custom(custom) => &custom.bounds,
+             Primitive::NativeView(native_view) => &native_view.bounds,
+         }
+     }
+@@ -556,6 +569,7 @@ impl Primitive {
+             Primitive::SubpixelSprite(sprite) => &sprite.content_mask,
+             Primitive::PolychromeSprite(sprite) => &sprite.content_mask,
+             Primitive::Surface(surface) => &surface.content_mask,
++            Primitive::Custom(custom) => &custom.content_mask,
+             Primitive::NativeView(native_view) => &native_view.content_mask,
+         }
+     }
+@@ -585,6 +599,8 @@ struct BatchIterator<'a> {
+     polychrome_sprites_iter: Peekable<slice::Iter<'a, PolychromeSprite>>,
+     surfaces_start: usize,
+     surfaces_iter: Peekable<slice::Iter<'a, PaintSurface>>,
++    customs_start: usize,
++    customs_iter: Peekable<slice::Iter<'a, PaintCustom>>,
+     native_views_start: usize,
+     native_views_iter: Peekable<slice::Iter<'a, PaintNativeView>>,
+ }
+@@ -623,6 +639,10 @@ impl<'a> Iterator for BatchIterator<'a> {
+                 self.surfaces_iter.peek().map(|s| s.order),
+                 PrimitiveKind::Surface,
+             ),
++            (
++                self.customs_iter.peek().map(|custom| custom.order),
++                PrimitiveKind::Custom,
++            ),
+             (
+                 self.native_views_iter
+                     .peek()
+@@ -774,6 +794,20 @@ impl<'a> Iterator for BatchIterator<'a> {
+                 self.surfaces_start = surfaces_end;
+                 Some(PrimitiveBatch::Surfaces(surfaces_start..surfaces_end))
+             }
++            PrimitiveKind::Custom => {
++                let customs_start = self.customs_start;
++                let mut customs_end = customs_start + 1;
++                self.customs_iter.next();
++                while self
++                    .customs_iter
++                    .next_if(|custom| (custom.order, batch_kind) < max_order_and_kind)
++                    .is_some()
++                {
++                    customs_end += 1;
++                }
++                self.customs_start = customs_end;
++                Some(PrimitiveBatch::Customs(customs_start..customs_end))
++            }
+             PrimitiveKind::NativeView => {
+                 let native_views_start = self.native_views_start;
+                 let mut native_views_end = native_views_start + 1;
+@@ -822,6 +856,8 @@ pub enum PrimitiveBatch {
+         range: Range<usize>,
+     },
+     Surfaces(Range<usize>),
++    /// Primitives drawn by the application's own code: see [`PaintCustom`].
++    Customs(Range<usize>),
+     NativeViews(Range<usize>),
+ }
+ 
+@@ -855,6 +891,7 @@ impl PrimitiveBatch {
+                 )
+             }
+             Self::Surfaces(range) => format!("surfaces ({})", range.len()),
++            Self::Customs(range) => format!("customs ({})", range.len()),
+             Self::NativeViews(range) => format!("native views ({})", range.len()),
+         }
+     }
+@@ -1180,6 +1217,41 @@ impl From<PaintSurface> for Primitive {
+     }
+ }
+ 
++/// A rectangle the application draws itself, with the renderer's own graphics API.
++///
++/// GPUI knows nothing about what is drawn: `painter` is handed to the platform
++/// renderer, which downcasts it to the painter type it understands (for the wgpu
++/// renderer, `gpui_wgpu::WgpuCustomPaint`) and calls it in the middle of its main
++/// render pass, at this primitive's place in the drawing order. A renderer that
++/// does not recognise the painter draws nothing.
++#[derive(Clone)]
++pub struct PaintCustom {
++    /// The primitive's position among the scene's other primitives.
++    pub order: DrawOrder,
++    /// Where the painter draws, in device pixels, before clipping.
++    pub bounds: Bounds<ScaledPixels>,
++    /// The clip applied to the painter.
++    pub content_mask: ContentMask<ScaledPixels>,
++    /// The renderer-specific painter.
++    pub painter: std::sync::Arc<dyn std::any::Any + Send + Sync>,
++}
++
++impl Debug for PaintCustom {
++    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
++        f.debug_struct("PaintCustom")
++            .field("order", &self.order)
++            .field("bounds", &self.bounds)
++            .field("content_mask", &self.content_mask)
++            .finish_non_exhaustive()
++    }
++}
++
++impl From<PaintCustom> for Primitive {
++    fn from(custom: PaintCustom) -> Self {
++        Primitive::Custom(custom)
++    }
++}
++
+ /// Where a platform view shows through the scene.
+ ///
+ /// The view sits beneath the window's rendered content, so the renderer
+diff --git a/crates/gpui/src/window.rs b/crates/gpui/src/window.rs
+index 73cd01d..8a09528 100644
+--- a/crates/gpui/src/window.rs
++++ b/crates/gpui/src/window.rs
+@@ -5967,6 +5967,35 @@ impl Window {
+         Ok(())
+     }
+ 
++    /// Paint a rectangle that the application draws itself with the platform
++    /// renderer's graphics API, at the current place in the drawing order.
++    ///
++    /// `painter` is opaque to GPUI. The platform renderer downcasts it to the
++    /// painter type it supports (for the wgpu renderer,
++    /// `gpui_wgpu::WgpuCustomPaint`) and calls it during its main render pass,
++    /// clipped to `bounds` and the current content mask. Renderers that do not
++    /// recognise the painter skip it.
++    ///
++    /// This method should only be called as part of the paint phase of element drawing.
++    pub fn paint_custom(
++        &mut self,
++        bounds: Bounds<Pixels>,
++        painter: Arc<dyn std::any::Any + Send + Sync>,
++    ) {
++        use crate::PaintCustom;
++
++        self.invalidator.debug_assert_paint();
++
++        let bounds = self.snap_bounds(bounds);
++        let content_mask = self.snapped_content_mask();
++        self.next_frame.scene.insert_primitive(PaintCustom {
++            order: 0,
++            bounds,
++            content_mask,
++            painter,
++        });
++    }
++
+     /// Paint a surface into the scene for the next frame at the current z-index.
+     ///
+     /// This method should only be called as part of the paint phase of element drawing.
+diff --git a/crates/gpui_apple/src/metal_renderer.rs b/crates/gpui_apple/src/metal_renderer.rs
+index 72f4643..854f56a 100644
+--- a/crates/gpui_apple/src/metal_renderer.rs
++++ b/crates/gpui_apple/src/metal_renderer.rs
+@@ -821,6 +821,8 @@ impl MetalRenderer {
+                 PrimitiveBatch::NativeViews(range) => {
+                     self.draw_native_views(range, instance_bindings, &command_encoder)
+                 }
++                // Custom painters are only supported by the wgpu renderer.
++                PrimitiveBatch::Customs(_) => {}
+                 PrimitiveBatch::SubpixelSprites { .. } => unreachable!(),
+             }
+         }
+diff --git a/crates/gpui_d3d11/src/custom_paint.rs b/crates/gpui_d3d11/src/custom_paint.rs
+new file mode 100644
+index 0000000..f229f65
+--- /dev/null
++++ b/crates/gpui_d3d11/src/custom_paint.rs
+@@ -0,0 +1,82 @@
++//! Application-drawn primitives: GPUI's `Window::paint_custom`, for the D3D11 renderer.
++//!
++//! A custom primitive is a rectangle whose contents the application draws with
++//! its own Direct3D 11 shaders, into GPUI's render target and at the primitive's
++//! place in the drawing order. Primitives painted after it cover it as they would
++//! any other primitive.
++//!
++//! Wrap the painter in [`D3D11CustomPaint`] and pass it to `Window::paint_custom`.
++//! It is the D3D11 counterpart of `gpui_wgpu::WgpuCustomPaint`; the renderer
++//! ignores painters made for another renderer.
++
++use std::sync::Arc;
++
++use gpui::{Bounds, DevicePixels, ScaledPixels, Size};
++use windows::Win32::Graphics::Direct3D11::{
++    ID3D11DepthStencilState, ID3D11Device, ID3D11DeviceContext,
++};
++
++/// Passed to [`D3D11CustomPainter::prepare`], once per frame and painter, before
++/// the renderer draws anything.
++pub struct D3D11CustomPrepare<'a> {
++    /// The renderer's device. It changes when the renderer recovers from a lost
++    /// device: resources made with an earlier device must then be recreated.
++    pub device: &'a ID3D11Device,
++    /// The renderer's immediate context, for buffer and texture updates.
++    pub context: &'a ID3D11DeviceContext,
++    /// The size of the render target.
++    pub viewport_size: Size<DevicePixels>,
++}
++
++/// Passed to [`D3D11CustomPainter::paint`], between GPUI's own draws.
++///
++/// When `paint` is called, GPUI's render target and depth buffer are bound, the
++/// viewport's depth range is pinned to this primitive's place in the drawing
++/// order, a rasterizer state with scissoring is bound and the scissor rectangle
++/// is set to [`Self::visible_bounds`], and [`Self::depth_stencil_state`] is
++/// bound. The render target is `DXGI_FORMAT_B8G8R8A8_UNORM`, not sRGB: GPUI's own
++/// colors are gamma-encoded, so a painter that wants to match them writes encoded
++/// values too.
++pub struct D3D11CustomPaintContext<'a> {
++    /// The renderer's device.
++    pub device: &'a ID3D11Device,
++    /// The renderer's immediate context, to draw with.
++    pub context: &'a ID3D11DeviceContext,
++    /// Where the primitive was painted, in device pixels, before clipping.
++    pub bounds: Bounds<ScaledPixels>,
++    /// The part of the target the painter may draw to: `bounds`, clipped to the
++    /// content mask and the target. The scissor rectangle is already set to it.
++    pub visible_bounds: Bounds<ScaledPixels>,
++    /// The size of the render target.
++    pub viewport_size: Size<DevicePixels>,
++    /// Depth testing against GPUI's opaque quads, without depth writes, so that
++    /// opaque primitives painted later hide what is under them. Already bound;
++    /// a painter that binds its own must keep it equivalent.
++    pub depth_stencil_state: &'a ID3D11DepthStencilState,
++}
++
++/// Draws a custom primitive with Direct3D 11.
++///
++/// The renderer calls the painter on the thread that draws the window.
++pub trait D3D11CustomPainter: Send + Sync + 'static {
++    /// Create or update GPU resources before the frame is drawn. Called once
++    /// per frame for each painter in the scene, however many times it was
++    /// painted.
++    fn prepare(&self, context: &D3D11CustomPrepare<'_>);
++
++    /// Draw. Shaders, input layout, buffers, shader resources, samplers and
++    /// blend state may be changed freely: the renderer restores what it needs
++    /// afterwards. The viewport, render targets and rasterizer state must not
++    /// be changed.
++    fn paint(&self, context: &D3D11CustomPaintContext<'_>);
++}
++
++/// The value to pass to `Window::paint_custom` for the D3D11 renderer.
++pub struct D3D11CustomPaint(pub Arc<dyn D3D11CustomPainter>);
++
++impl D3D11CustomPaint {
++    /// Wrap a painter for `Window::paint_custom`.
++    pub fn new(painter: Arc<dyn D3D11CustomPainter>) -> Arc<dyn std::any::Any + Send + Sync> {
++        Arc::new(Self(painter))
++    }
++}
+diff --git a/crates/gpui_d3d11/src/directx_renderer.rs b/crates/gpui_d3d11/src/directx_renderer.rs
+index 00a2153..51bbb32 100644
+--- a/crates/gpui_d3d11/src/directx_renderer.rs
++++ b/crates/gpui_d3d11/src/directx_renderer.rs
+@@ -9,9 +9,10 @@ use std::{
+ 
+ use anyhow::{Context, Result};
+ use gpui::{
+-    AtlasTextureId, DevicePixels, GpuSpecs, MonochromeSprite, PaintSurface, PaintedPath, PathCurve,
+-    PathPaint, PathTile, PlatformAtlas, PolychromeSprite, PrimitiveBatch, Quad, Scene, Shadow,
+-    Size, SubpixelSprite, Underline, WindowBackgroundAppearance, quad_depth, quad_depth_scale,
++    AtlasTextureId, Bounds, DevicePixels, GpuSpecs, MonochromeSprite, PaintCustom, PaintSurface,
++    PaintedPath, PathCurve, PathPaint, PathTile, PlatformAtlas, PolychromeSprite, PrimitiveBatch,
++    Quad, ScaledPixels, Scene, Shadow, Size, SubpixelSprite, Underline, WindowBackgroundAppearance,
++    quad_depth, quad_depth_scale,
+ };
+ use gpui_util::ResultExt;
+ #[cfg(feature = "test-support")]
+@@ -22,7 +23,7 @@ use windows::Win32::Graphics::Direct3D11::{
+ use windows::Win32::Graphics::Direct3D11::{D3D11_RLDO_DETAIL, ID3D11Debug};
+ use windows::{
+     Win32::{
+-        Foundation::HWND,
++        Foundation::{HWND, RECT},
+         Graphics::{
+             Direct3D::{D3D_PRIMITIVE_TOPOLOGY, D3D_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP},
+             Direct3D11::{
+@@ -41,8 +42,9 @@ use windows::{
+                 D3D11_USAGE_DEFAULT, D3D11_USAGE_DYNAMIC, D3D11_VIEWPORT, ID3D11BlendState,
+                 ID3D11Buffer, ID3D11DepthStencilState, ID3D11DepthStencilView, ID3D11Device,
+                 ID3D11DeviceContext, ID3D11DeviceContext1, ID3D11PixelShader,
+-                ID3D11RenderTargetView, ID3D11SamplerState, ID3D11ShaderResourceView,
+-                ID3D11Texture2D, ID3D11VertexShader, ID3DUserDefinedAnnotation,
++                ID3D11RasterizerState, ID3D11RenderTargetView, ID3D11SamplerState,
++                ID3D11ShaderResourceView, ID3D11Texture2D, ID3D11VertexShader,
++                ID3DUserDefinedAnnotation,
+             },
+             DirectComposition::{
+                 DCompositionCreateDevice, IDCompositionDevice, IDCompositionTarget,
+@@ -64,6 +66,7 @@ use windows::{
+ };
+ 
+ use crate::FontRenderingParams;
++use crate::custom_paint::{D3D11CustomPaint, D3D11CustomPaintContext, D3D11CustomPrepare};
+ use crate::directx_atlas::DirectXAtlas;
+ use crate::directx_devices::{DirectXDevices, try_to_recover_from_device_lost};
+ use crate::directx_renderer::shader_resources::{ShaderModule, ShaderStage, shader_bytes};
+@@ -115,6 +118,11 @@ struct DirectXResources {
+ 
+     // Cached viewport
+     viewport: D3D11_VIEWPORT,
++
++    // GPUI's rasterizer state, and the states bound around custom painters.
++    rasterizer_state: ID3D11RasterizerState,
++    custom_rasterizer_state: ID3D11RasterizerState,
++    custom_depth_stencil_state: ID3D11DepthStencilState,
+ }
+ 
+ struct DirectXRenderPipelines {
+@@ -421,6 +429,7 @@ impl D3D11Renderer {
+         background_appearance: WindowBackgroundAppearance,
+     ) -> Result<()> {
+         let depth_scale = quad_depth_scale(scene.quads.len());
++        self.prepare_custom_painters(scene)?;
+         self.pre_draw(
+             &match background_appearance {
+                 WindowBackgroundAppearance::Opaque => [1.0f32; 4],
+@@ -487,6 +496,7 @@ impl D3D11Renderer {
+                     self.draw_polychrome_sprites(texture_id, range.start, range.len())
+                 }
+                 PrimitiveBatch::Surfaces(range) => self.draw_surfaces(&scene.surfaces[range]),
++                PrimitiveBatch::Customs(range) => self.draw_customs(&scene.customs[range]),
+                 // Native views are only composited on macOS.
+                 PrimitiveBatch::NativeViews(_) => Ok(()),
+             }
+@@ -604,6 +614,128 @@ impl D3D11Renderer {
+         Ok(())
+     }
+ 
++    /// Lets each custom painter in the scene update its resources, once per frame.
++    fn prepare_custom_painters(&self, scene: &Scene) -> Result<()> {
++        if scene.customs.is_empty() {
++            return Ok(());
++        }
++        let devices = self.devices.as_ref().context("devices missing")?;
++        let prepare = D3D11CustomPrepare {
++            device: &devices.device,
++            context: &devices.device_context,
++            viewport_size: self.viewport_size(),
++        };
++        let mut prepared = Vec::<*const ()>::new();
++        for custom in &scene.customs {
++            let Some(paint) = custom.painter.downcast_ref::<D3D11CustomPaint>() else {
++                continue;
++            };
++            let key = Arc::as_ptr(&paint.0) as *const ();
++            if !prepared.contains(&key) {
++                prepared.push(key);
++                paint.0.prepare(&prepare);
++            }
++        }
++        Ok(())
++    }
++
++    fn viewport_size(&self) -> Size<DevicePixels> {
++        Size {
++            width: DevicePixels(self.width as i32),
++            height: DevicePixels(self.height as i32),
++        }
++    }
++
++    /// Runs custom painters at their place in the drawing order, each clipped to
++    /// its visible bounds, then rebinds the state GPUI's own draws rely on.
++    fn draw_customs(&self, customs: &[PaintCustom]) -> Result<()> {
++        let devices = self.devices.as_ref().context("devices missing")?;
++        let resources = self.resources.as_ref().context("resources missing")?;
++        let context = &devices.device_context;
++        let viewport_width = resources.viewport.Width;
++        let viewport_height = resources.viewport.Height;
++        let viewport = Bounds {
++            origin: Default::default(),
++            size: Size {
++                width: ScaledPixels(viewport_width),
++                height: ScaledPixels(viewport_height),
++            },
++        };
++        unsafe {
++            context.RSSetState(&resources.custom_rasterizer_state);
++            context.OMSetDepthStencilState(&resources.custom_depth_stencil_state, 0);
++        }
++        for custom in customs {
++            let Some(paint) = custom.painter.downcast_ref::<D3D11CustomPaint>() else {
++                continue;
++            };
++            let visible = custom
++                .bounds
++                .intersect(&custom.content_mask.bounds)
++                .intersect(&viewport);
++            let scissor = RECT {
++                left: visible.origin.x.0.floor().max(0.0) as i32,
++                top: visible.origin.y.0.floor().max(0.0) as i32,
++                right: (visible.origin.x.0 + visible.size.width.0)
++                    .ceil()
++                    .min(viewport_width) as i32,
++                bottom: (visible.origin.y.0 + visible.size.height.0)
++                    .ceil()
++                    .min(viewport_height) as i32,
++            };
++            if scissor.right <= scissor.left || scissor.bottom <= scissor.top {
++                continue;
++            }
++            unsafe {
++                context.RSSetScissorRects(Some(slice::from_ref(&scissor)));
++                context.OMSetDepthStencilState(&resources.custom_depth_stencil_state, 0);
++            }
++            paint.0.paint(&D3D11CustomPaintContext {
++                device: &devices.device,
++                context,
++                bounds: custom.bounds,
++                visible_bounds: visible,
++                viewport_size: self.viewport_size(),
++                depth_stencil_state: &resources.custom_depth_stencil_state,
++            });
++        }
++        self.restore_after_custom_paint(context, resources);
++        Ok(())
++    }
++
++    /// Rebinds what GPUI binds once per frame and a custom painter may have
++    /// replaced. Per-draw state (shaders, topology, blend, depth, instance
++    /// buffers, sprite textures and samplers) is set again by each draw.
++    fn restore_after_custom_paint(
++        &self,
++        context: &ID3D11DeviceContext,
++        resources: &DirectXResources,
++    ) {
++        let path_buffers = [
++            self.pipelines.path_curves.view.clone(),
++            self.pipelines.path_paints.view.clone(),
++        ];
++        unsafe {
++            context.OMSetRenderTargets(
++                Some(slice::from_ref(&resources.render_target_view)),
++                resources.depth_stencil_view.as_ref(),
++            );
++            context.RSSetState(&resources.rasterizer_state);
++            context.IASetInputLayout(None);
++            context.GSSetShader(None, None);
++            context.HSSetShader(None, None);
++            context.DSSetShader(None, None);
++            context
++                .VSSetConstantBuffers(0, Some(slice::from_ref(&self.globals.global_params_buffer)));
++            context
++                .VSSetConstantBuffers(1, Some(slice::from_ref(&self.globals.batch_params_buffer)));
++            context
++                .PSSetConstantBuffers(0, Some(slice::from_ref(&self.globals.global_params_buffer)));
++            context.VSSetShaderResources(2, Some(&path_buffers));
++            context.PSSetShaderResources(2, Some(&path_buffers));
++        }
++    }
++
+     fn draw_opaque_quads(&self, quad_count: usize) -> Result<()> {
+         let devices = self.devices.as_ref().context("devices missing")?;
+         self.pipelines.opaque_quad_pipeline.draw(
+@@ -974,7 +1106,11 @@ impl DirectXResources {
+             depth_stencil_view,
+             viewport,
+         ) = create_resources(devices, &swap_chain, width, height)?;
+-        set_rasterizer_state(&devices.device, &devices.device_context)?;
++        let rasterizer_state = create_rasterizer_state(&devices.device, false)?;
++        unsafe { devices.device_context.RSSetState(&rasterizer_state) };
++        let custom_rasterizer_state = create_rasterizer_state(&devices.device, true)?;
++        let custom_depth_stencil_state =
++            create_depth_stencil_state(&devices.device, D3D11_DEPTH_WRITE_MASK_ZERO)?;
+ 
+         Ok(Self {
+             swap_chain,
+@@ -983,6 +1119,9 @@ impl DirectXResources {
+             depth_stencil_texture,
+             depth_stencil_view,
+             viewport,
++            rasterizer_state,
++            custom_rasterizer_state,
++            custom_depth_stencil_state,
+         })
+     }
+ 
+@@ -1528,7 +1667,7 @@ fn create_depth_stencil_texture_and_view(
+ }
+ 
+ #[inline]
+-fn set_rasterizer_state(device: &ID3D11Device, device_context: &ID3D11DeviceContext) -> Result<()> {
++fn create_rasterizer_state(device: &ID3D11Device, scissor: bool) -> Result<ID3D11RasterizerState> {
+     let desc = D3D11_RASTERIZER_DESC {
+         FillMode: D3D11_FILL_SOLID,
+         CullMode: D3D11_CULL_NONE,
+@@ -1537,17 +1676,15 @@ fn set_rasterizer_state(device: &ID3D11Device, device_context: &ID3D11DeviceCont
+         DepthBiasClamp: 0.0,
+         SlopeScaledDepthBias: 0.0,
+         DepthClipEnable: true.into(),
+-        ScissorEnable: false.into(),
++        ScissorEnable: scissor.into(),
+         MultisampleEnable: true.into(),
+         AntialiasedLineEnable: false.into(),
+     };
+-    let rasterizer_state = unsafe {
++    unsafe {
+         let mut state = None;
+         device.CreateRasterizerState(&desc, Some(&mut state))?;
+-        state.unwrap()
+-    };
+-    unsafe { device_context.RSSetState(&rasterizer_state) };
+-    Ok(())
++        Ok(state.unwrap())
++    }
+ }
+ 
+ // https://learn.microsoft.com/en-us/windows/win32/api/d3d11/ns-d3d11-d3d11_blend_desc
+diff --git a/crates/gpui_d3d11/src/gpui_d3d11.rs b/crates/gpui_d3d11/src/gpui_d3d11.rs
+index ae8cac6..15ba4f4 100644
+--- a/crates/gpui_d3d11/src/gpui_d3d11.rs
++++ b/crates/gpui_d3d11/src/gpui_d3d11.rs
+@@ -1,5 +1,6 @@
+ #![cfg(target_os = "windows")]
+ 
++mod custom_paint;
+ mod directx_atlas;
+ mod directx_devices;
+ mod directx_renderer;
+@@ -13,6 +14,9 @@ use std::time::Duration;
+ use anyhow::{Context, Result};
+ use windows::Win32::Foundation::HWND;
+ 
++pub use custom_paint::{
++    D3D11CustomPaint, D3D11CustomPaintContext, D3D11CustomPainter, D3D11CustomPrepare,
++};
+ use directx_devices::{DirectXDevices, try_to_recover_from_device_lost};
+ pub use directx_renderer::D3D11Renderer;
+ 
+diff --git a/crates/gpui_wgpu/Cargo.toml b/crates/gpui_wgpu/Cargo.toml
+index 24cb714..eeecc58 100644
+--- a/crates/gpui_wgpu/Cargo.toml
++++ b/crates/gpui_wgpu/Cargo.toml
+@@ -57,7 +57,7 @@ criterion.workspace = true
+ gpui = { workspace = true, features = ["bench-support"] }
+ image.workspace = true
+ # Validate shaders with the same Naga revision that wgpu uses at runtime.
+-naga = { git = "https://github.com/gfx-rs/wgpu", rev = "40f4aac8ab1a6c7830f869a4eefd643322a897d5", features = ["wgsl-in"] }
++naga = { version = "31.0.1", features = ["wgsl-in"] }
+ 
+ [[bench]]
+ name = "layout_line"
+diff --git a/crates/gpui_wgpu/src/custom_paint.rs b/crates/gpui_wgpu/src/custom_paint.rs
+new file mode 100644
+index 0000000..e18578d
+--- /dev/null
++++ b/crates/gpui_wgpu/src/custom_paint.rs
+@@ -0,0 +1,100 @@
++//! Application-drawn primitives: GPUI's `Window::paint_custom`, for the wgpu renderer.
++//!
++//! GPUI's scene is a closed set of primitives (quads, sprites, paths, …). A
++//! custom primitive is a rectangle whose contents the application draws itself,
++//! with its own wgpu pipelines, inside the renderer's main render pass and at
++//! the primitive's place in the drawing order. Primitives painted after it, such
++//! as a popover over a map, cover it as they would any other primitive.
++//!
++//! Wrap the painter in [`WgpuCustomPaint`] and pass it to `Window::paint_custom`.
++
++use gpui::{Bounds, DevicePixels, ScaledPixels, Size};
++use std::sync::Arc;
++
++/// What a pipeline drawn inside GPUI's main pass has to agree with.
++///
++/// The pass has one color attachment of [`Self::color_format`], which is *not*
++/// an sRGB format: GPUI's own colors are already gamma-encoded, so a painter
++/// that wants to match them writes encoded values too. The pass also has a
++/// [`Self::depth_format`] depth attachment that GPUI uses to let opaque quads
++/// painted later hide what is under them. A painter's pipeline must declare that
++/// depth format, with [`Self::depth_compare`] and depth writes disabled, and it
++/// must leave the viewport alone: the renderer sets the viewport's depth range
++/// to this primitive's place in the drawing order before calling the painter.
++#[derive(Clone, Copy, Debug)]
++pub struct WgpuCustomTargets {
++    /// The format of the pass's color attachment.
++    pub color_format: wgpu::TextureFormat,
++    /// The format of the pass's depth attachment.
++    pub depth_format: wgpu::TextureFormat,
++    /// The depth comparison GPUI's own pipelines use.
++    pub depth_compare: wgpu::CompareFunction,
++    /// The pass's sample count.
++    pub sample_count: u32,
++}
++
++impl WgpuCustomTargets {
++    /// The depth state a painter's pipeline should declare.
++    pub fn depth_stencil_state(&self) -> wgpu::DepthStencilState {
++        wgpu::DepthStencilState {
++            format: self.depth_format,
++            depth_write_enabled: Some(false),
++            depth_compare: Some(self.depth_compare),
++            stencil: wgpu::StencilState::default(),
++            bias: wgpu::DepthBiasState::default(),
++        }
++    }
++}
++
++/// Passed to [`WgpuCustomPainter::prepare`], once per frame and painter, before
++/// the main render pass begins.
++pub struct WgpuCustomPrepare<'a> {
++    /// The renderer's device.
++    pub device: &'a wgpu::Device,
++    /// The renderer's queue.
++    pub queue: &'a wgpu::Queue,
++    /// The frame's command encoder. Commands encoded here, such as buffer
++    /// copies, run before the main pass.
++    pub encoder: &'a mut wgpu::CommandEncoder,
++    /// What the painter's pipelines must agree with.
++    pub targets: WgpuCustomTargets,
++    /// The size of the render target.
++    pub viewport_size: Size<DevicePixels>,
++}
++
++/// Passed to [`WgpuCustomPainter::paint`], inside the main render pass.
++#[derive(Clone, Copy, Debug)]
++pub struct WgpuCustomPaintInfo {
++    /// Where the primitive was painted, in device pixels, before clipping.
++    pub bounds: Bounds<ScaledPixels>,
++    /// The part of the target the painter may draw to: `bounds`, clipped to the
++    /// content mask and the target. The scissor rectangle is already set to it.
++    pub visible_bounds: Bounds<ScaledPixels>,
++    /// The size of the render target.
++    pub viewport_size: Size<DevicePixels>,
++    /// What the painter's pipelines must agree with.
++    pub targets: WgpuCustomTargets,
++}
++
++/// Draws a custom primitive with wgpu.
++pub trait WgpuCustomPainter: Send + Sync + 'static {
++    /// Create or update GPU resources before the main pass: pipelines, buffer
++    /// writes, copies. Called once per frame for each painter in the scene,
++    /// however many times it was painted.
++    fn prepare(&self, context: &mut WgpuCustomPrepare<'_>);
++
++    /// Record draws into GPUI's main pass. Bind groups 0 and up may be replaced
++    /// freely: the renderer restores its own afterwards. The viewport must not
++    /// be changed.
++    fn paint(&self, pass: &mut wgpu::RenderPass<'_>, info: &WgpuCustomPaintInfo);
++}
++
++/// The value to pass to `Window::paint_custom` for the wgpu renderer.
++pub struct WgpuCustomPaint(pub Arc<dyn WgpuCustomPainter>);
++
++impl WgpuCustomPaint {
++    /// Wrap a painter for `Window::paint_custom`.
++    pub fn new(painter: Arc<dyn WgpuCustomPainter>) -> Arc<dyn std::any::Any + Send + Sync> {
++        Arc::new(Self(painter))
++    }
++}
+diff --git a/crates/gpui_wgpu/src/gpui_wgpu.rs b/crates/gpui_wgpu/src/gpui_wgpu.rs
+index 29a79af..5f5d35f 100644
+--- a/crates/gpui_wgpu/src/gpui_wgpu.rs
++++ b/crates/gpui_wgpu/src/gpui_wgpu.rs
+@@ -1,9 +1,11 @@
+ mod cosmic_text_system;
++mod custom_paint;
+ mod wgpu_atlas;
+ mod wgpu_context;
+ mod wgpu_renderer;
+ 
+ pub use cosmic_text_system::*;
++pub use custom_paint::*;
+ pub use wgpu;
+ pub use wgpu_atlas::*;
+ pub use wgpu_context::*;
+diff --git a/crates/gpui_wgpu/src/wgpu_atlas.rs b/crates/gpui_wgpu/src/wgpu_atlas.rs
+index 10daa34..a394d3e 100644
+--- a/crates/gpui_wgpu/src/wgpu_atlas.rs
++++ b/crates/gpui_wgpu/src/wgpu_atlas.rs
+@@ -449,6 +449,7 @@ impl WgpuAtlasTextures {
+             format,
+             usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
+             view_formats: &[],
++            texture_binding_view_dimension: None,
+         });
+ 
+         let view = texture.create_view(&wgpu::TextureViewDescriptor::default());
+diff --git a/crates/gpui_wgpu/src/wgpu_renderer.rs b/crates/gpui_wgpu/src/wgpu_renderer.rs
+index e51e866..ab10973 100644
+--- a/crates/gpui_wgpu/src/wgpu_renderer.rs
++++ b/crates/gpui_wgpu/src/wgpu_renderer.rs
+@@ -1,4 +1,7 @@
+-use crate::{CompositorGpuHint, DeviceErrorState, WgpuAtlas, WgpuContext};
++use crate::{
++    CompositorGpuHint, DeviceErrorState, WgpuAtlas, WgpuContext, WgpuCustomPaint,
++    WgpuCustomPaintInfo, WgpuCustomPrepare, WgpuCustomTargets,
++};
+ use anyhow::{Context as _, Result};
+ use bytemuck::{Pod, Zeroable};
+ use gpui::{
+@@ -225,6 +228,8 @@ struct WgpuRendererCore {
+     transient_attachments: bool,
+     adapter_info: wgpu::AdapterInfo,
+     depth_texture: Option<DepthTexture>,
++    /// The format of the main pass's color attachment, for custom painters.
++    color_format: wgpu::TextureFormat,
+     /// Read by the headless renderer to create its render target.
+     #[cfg(all(
+         not(target_family = "wasm"),
+@@ -709,6 +714,7 @@ impl WgpuRendererCore {
+             format: wgpu::TextureFormat::Rgba32Uint,
+             usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
+             view_formats: &[],
++            texture_binding_view_dimension: None,
+         });
+         let view = texture.create_view(&wgpu::TextureViewDescriptor::default());
+         let capacity = u64::from(width) * u64::from(height) * INSTANCE_TEXTURE_TEXEL_SIZE;
+@@ -1300,6 +1306,7 @@ impl WgpuRendererCore {
+             transient_attachments: context.supports_transient_attachments(),
+             adapter_info: context.adapter.get_info(),
+             depth_texture: None,
++            color_format: target_format,
+             #[cfg(all(
+                 not(target_family = "wasm"),
+                 any(test, feature = "bench-support", feature = "test-support")
+@@ -1318,6 +1325,7 @@ impl WgpuRendererCore {
+         surface_format: wgpu::TextureFormat,
+         alpha_mode: wgpu::CompositeAlphaMode,
+     ) {
++        self.color_format = surface_format;
+         self.resources.pipelines = Self::create_pipelines(
+             &self.resources.device,
+             &self.resources.bind_group_layouts,
+@@ -1339,7 +1347,7 @@ impl WgpuRendererCore {
+         size: Size<DevicePixels>,
+         clear_color: wgpu::Color,
+         queries: Option<&mut (dyn FrameQueries + 'static)>,
+-    ) -> Result<wgpu::SubmissionIndex> {
++    ) -> Result<Option<wgpu::SubmissionIndex>> {
+         anyhow::ensure!(
+             size.width.0 > 0 && size.height.0 > 0,
+             "invalid render target size: {size:?}"
+@@ -1380,7 +1388,7 @@ impl WgpuRendererCore {
+         size: Size<DevicePixels>,
+         clear_color: wgpu::Color,
+         mut queries: Option<&mut (dyn FrameQueries + 'static)>,
+-    ) -> Result<wgpu::SubmissionIndex> {
++    ) -> Result<Option<wgpu::SubmissionIndex>> {
+         let mut instance_offset = 0;
+         let instance_bindings = self
+             .write_instances(scene, &mut instance_offset)
+@@ -1430,6 +1438,32 @@ impl WgpuRendererCore {
+                     label: Some("main_encoder"),
+                 });
+ 
++        let custom_targets = WgpuCustomTargets {
++            color_format: self.color_format,
++            depth_format: DEPTH_FORMAT,
++            depth_compare: wgpu::CompareFunction::Greater,
++            sample_count: 1,
++        };
++        // Each painter prepares once, however often it was painted.
++        let mut prepared: SmallVec<[*const (); 4]> = SmallVec::new();
++        for custom in &scene.customs {
++            let Some(paint) = custom.painter.downcast_ref::<WgpuCustomPaint>() else {
++                continue;
++            };
++            let key = Arc::as_ptr(&paint.0) as *const ();
++            if prepared.contains(&key) {
++                continue;
++            }
++            prepared.push(key);
++            paint.0.prepare(&mut WgpuCustomPrepare {
++                device: &self.resources().device,
++                queue: &self.resources().queue,
++                encoder: &mut encoder,
++                targets: custom_targets,
++                viewport_size: size,
++            });
++        }
++
+         {
+             let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+                 label: Some("main_pass"),
+@@ -1559,6 +1593,50 @@ impl WgpuRendererCore {
+                     // Surfaces are macOS-only for video playback and are not
+                     // implemented by the WGPU renderer.
+                     PrimitiveBatch::Surfaces(_surfaces) => {}
++                    PrimitiveBatch::Customs(range) => {
++                        let viewport = Bounds {
++                            origin: Default::default(),
++                            size: Size {
++                                width: ScaledPixels(viewport_width),
++                                height: ScaledPixels(viewport_height),
++                            },
++                        };
++                        for custom in &scene.customs[range] {
++                            let Some(paint) = custom.painter.downcast_ref::<WgpuCustomPaint>()
++                            else {
++                                continue;
++                            };
++                            let visible = custom
++                                .bounds
++                                .intersect(&custom.content_mask.bounds)
++                                .intersect(&viewport);
++                            let x = visible.origin.x.0.floor().max(0.0) as u32;
++                            let y = visible.origin.y.0.floor().max(0.0) as u32;
++                            let right = (visible.origin.x.0 + visible.size.width.0)
++                                .ceil()
++                                .min(viewport_width) as u32;
++                            let bottom = (visible.origin.y.0 + visible.size.height.0)
++                                .ceil()
++                                .min(viewport_height)
++                                as u32;
++                            if right <= x || bottom <= y {
++                                continue;
++                            }
++                            pass.set_scissor_rect(x, y, right - x, bottom - y);
++                            paint.0.paint(
++                                &mut pass,
++                                &WgpuCustomPaintInfo {
++                                    bounds: custom.bounds,
++                                    visible_bounds: visible,
++                                    viewport_size: size,
++                                    targets: custom_targets,
++                                },
++                            );
++                        }
++                        // Put back what the painters may have changed.
++                        pass.set_scissor_rect(0, 0, viewport_width as u32, viewport_height as u32);
++                        pass.set_bind_group(0, &self.resources().globals_bind_group, &[]);
++                    }
+                     // Native views are only composited by the Metal renderer.
+                     PrimitiveBatch::NativeViews(_) => {}
+                 }
+@@ -1605,6 +1683,7 @@ impl WgpuRendererCore {
+                 format: DEPTH_FORMAT,
+                 usage,
+                 view_formats: &[],
++                texture_binding_view_dimension: None,
+             });
+         let view = texture.create_view(&wgpu::TextureViewDescriptor::default());
+         self.depth_texture = Some(DepthTexture { texture, view });
+@@ -2499,7 +2578,7 @@ impl QueryPool {
+             });
+         device
+             .poll(wgpu::PollType::Wait {
+-                submission_index: Some(submission),
++                submission_index: submission,
+                 timeout: Some(std::time::Duration::from_secs(30)),
+             })
+             .context("waiting for GPU frame queries")?;
+@@ -2578,6 +2657,7 @@ impl WgpuHeadlessRenderer {
+                 format: self.core.target_format,
+                 usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
+                 view_formats: &[],
++                texture_binding_view_dimension: None,
+             });
+         let view = texture.create_view(&wgpu::TextureViewDescriptor::default());
+         self.render_target = Some(HeadlessRenderTarget { texture, view });
+@@ -2720,7 +2800,7 @@ impl WgpuHeadlessRenderer {
+             .resources
+             .device
+             .poll(wgpu::PollType::Wait {
+-                submission_index: Some(submission),
++                submission_index: submission,
+                 timeout: Some(std::time::Duration::from_secs(30)),
+             })
+             .map_err(|error| anyhow::anyhow!("Failed to wait for headless rendering: {error}"))?;
+@@ -3251,3 +3331,257 @@ mod tests {
+         );
+     }
+ }
++
++#[cfg(all(test, target_os = "linux"))]
++mod custom_paint_tests {
++    use super::*;
++    use crate::{WgpuCustomPainter, WgpuCustomPrepare};
++    use gpui::{
++        BorderStyle, ContentMask, Corners, Edges, Hsla, PaintCustom, PlatformHeadlessRenderer,
++        Point, Quad,
++    };
++    use std::sync::Mutex;
++    use std::sync::atomic::{AtomicUsize, Ordering};
++
++    /// Fills whatever it is given with one opaque color.
++    struct Fill {
++        color: [f32; 4],
++        pipeline: Mutex<Option<wgpu::RenderPipeline>>,
++        prepares: AtomicUsize,
++    }
++
++    impl Fill {
++        fn new(color: [f32; 4]) -> Arc<Self> {
++            Arc::new(Self {
++                color,
++                pipeline: Mutex::new(None),
++                prepares: AtomicUsize::new(0),
++            })
++        }
++    }
++
++    impl WgpuCustomPainter for Fill {
++        fn prepare(&self, cx: &mut WgpuCustomPrepare<'_>) {
++            self.prepares.fetch_add(1, Ordering::SeqCst);
++            let mut pipeline = self.pipeline.lock().unwrap();
++            if pipeline.is_some() {
++                return;
++            }
++            let [r, g, b, a] = self.color;
++            let source = format!(
++                "@vertex fn vs(@builtin(vertex_index) i: u32) -> @builtin(position) vec4<f32> {{
++                    return vec4<f32>(f32(i & 1u) * 2.0 - 1.0, f32(i >> 1u) * 2.0 - 1.0, 0.0, 1.0);
++                }}
++                @fragment fn fs() -> @location(0) vec4<f32> {{
++                    return vec4<f32>({r:?}, {g:?}, {b:?}, {a:?});
++                }}"
++            );
++            let module = cx
++                .device
++                .create_shader_module(wgpu::ShaderModuleDescriptor {
++                    label: Some("fill"),
++                    source: wgpu::ShaderSource::Wgsl(source.into()),
++                });
++            *pipeline = Some(
++                cx.device
++                    .create_render_pipeline(&wgpu::RenderPipelineDescriptor {
++                        label: Some("fill"),
++                        layout: None,
++                        vertex: wgpu::VertexState {
++                            module: &module,
++                            entry_point: Some("vs"),
++                            compilation_options: Default::default(),
++                            buffers: &[],
++                        },
++                        fragment: Some(wgpu::FragmentState {
++                            module: &module,
++                            entry_point: Some("fs"),
++                            compilation_options: Default::default(),
++                            targets: &[Some(cx.targets.color_format.into())],
++                        }),
++                        primitive: wgpu::PrimitiveState {
++                            topology: wgpu::PrimitiveTopology::TriangleStrip,
++                            ..Default::default()
++                        },
++                        depth_stencil: Some(cx.targets.depth_stencil_state()),
++                        multisample: wgpu::MultisampleState::default(),
++                        multiview_mask: None,
++                        cache: None,
++                    }),
++            );
++        }
++
++        fn paint(&self, pass: &mut wgpu::RenderPass<'_>, _info: &crate::WgpuCustomPaintInfo) {
++            let pipeline = self.pipeline.lock().unwrap();
++            pass.set_pipeline(pipeline.as_ref().unwrap());
++            pass.draw(0..4, 0..1);
++        }
++    }
++
++    fn rect(x: f32, y: f32, width: f32, height: f32) -> Bounds<ScaledPixels> {
++        Bounds {
++            origin: Point {
++                x: x.into(),
++                y: y.into(),
++            },
++            size: Size {
++                width: width.into(),
++                height: height.into(),
++            },
++        }
++    }
++
++    fn custom(
++        bounds: Bounds<ScaledPixels>,
++        mask: Bounds<ScaledPixels>,
++        fill: &Arc<Fill>,
++    ) -> PaintCustom {
++        PaintCustom {
++            order: 0,
++            bounds,
++            content_mask: ContentMask { bounds: mask },
++            painter: crate::WgpuCustomPaint::new(fill.clone()),
++        }
++    }
++
++    fn quad(bounds: Bounds<ScaledPixels>, color: Hsla) -> Quad {
++        Quad {
++            order: 0,
++            border_style: BorderStyle::Solid,
++            bounds,
++            content_mask: ContentMask { bounds },
++            background: color.into(),
++            border_color: color,
++            corner_radii: Corners::default(),
++            border_widths: Edges::default(),
++        }
++    }
++
++    fn size(width: i32, height: i32) -> Size<DevicePixels> {
++        Size {
++            width: DevicePixels(width),
++            height: DevicePixels(height),
++        }
++    }
++
++    fn pixel(image: &image::RgbaImage, x: u32, y: u32) -> [u8; 4] {
++        image.get_pixel(x, y).0
++    }
++
++    const GREEN: [u8; 4] = [0, 255, 0, 255];
++    const RED: [u8; 4] = [255, 0, 0, 255];
++    const BLUE: [u8; 4] = [0, 0, 255, 255];
++
++    #[test]
++    fn custom_paint_draws_inside_its_bounds_only() -> anyhow::Result<()> {
++        let mut renderer = WgpuHeadlessRenderer::new()?;
++        let fill = Fill::new([0.0, 1.0, 0.0, 1.0]);
++        let mut scene = Scene::default();
++        let bounds = rect(16.0, 8.0, 32.0, 16.0);
++        scene.insert_primitive(custom(bounds, bounds, &fill));
++        scene.finish();
++
++        let image = renderer.render_scene_to_image(&scene, size(64, 32))?;
++        assert_eq!(pixel(&image, 20, 12), GREEN);
++        assert_eq!(pixel(&image, 47, 23), GREEN);
++        assert_ne!(pixel(&image, 8, 12), GREEN);
++        assert_ne!(pixel(&image, 52, 12), GREEN);
++        assert_ne!(pixel(&image, 20, 28), GREEN);
++        Ok(())
++    }
++
++    #[test]
++    fn custom_paint_is_clipped_to_its_content_mask() -> anyhow::Result<()> {
++        let mut renderer = WgpuHeadlessRenderer::new()?;
++        let fill = Fill::new([0.0, 1.0, 0.0, 1.0]);
++        let mut scene = Scene::default();
++        scene.insert_primitive(custom(
++            rect(0.0, 0.0, 64.0, 32.0),
++            rect(0.0, 0.0, 32.0, 32.0),
++            &fill,
++        ));
++        scene.finish();
++
++        let image = renderer.render_scene_to_image(&scene, size(64, 32))?;
++        assert_eq!(pixel(&image, 16, 16), GREEN);
++        assert_ne!(pixel(&image, 48, 16), GREEN);
++        Ok(())
++    }
++
++    #[test]
++    fn custom_paint_keeps_its_place_in_the_drawing_order() -> anyhow::Result<()> {
++        let mut renderer = WgpuHeadlessRenderer::new()?;
++        let fill = Fill::new([0.0, 1.0, 0.0, 1.0]);
++        let mut scene = Scene::default();
++        // Under the map, then the map, then over it: red is hidden where they
++        // overlap, blue shows.
++        scene.insert_primitive(quad(rect(0.0, 0.0, 24.0, 32.0), gpui::red()));
++        scene.insert_primitive(custom(
++            rect(8.0, 0.0, 48.0, 32.0),
++            rect(8.0, 0.0, 48.0, 32.0),
++            &fill,
++        ));
++        scene.insert_primitive(quad(rect(40.0, 0.0, 24.0, 32.0), gpui::blue()));
++        scene.finish();
++
++        let image = renderer.render_scene_to_image(&scene, size(64, 32))?;
++        assert_eq!(pixel(&image, 4, 16), RED);
++        assert_eq!(pixel(&image, 16, 16), GREEN);
++        assert_eq!(pixel(&image, 32, 16), GREEN);
++        assert_eq!(pixel(&image, 48, 16), BLUE);
++        Ok(())
++    }
++
++    #[test]
++    fn gpui_draws_normally_after_a_custom_paint() -> anyhow::Result<()> {
++        let mut renderer = WgpuHeadlessRenderer::new()?;
++        let fill = Fill::new([0.0, 1.0, 0.0, 1.0]);
++        let mut scene = Scene::default();
++        scene.insert_primitive(custom(
++            rect(0.0, 0.0, 32.0, 32.0),
++            rect(0.0, 0.0, 32.0, 32.0),
++            &fill,
++        ));
++        // Overlaps the custom primitive, so it is drawn in a later batch, after
++        // the painter has replaced the pipeline, bind group 0 and the scissor.
++        scene.insert_primitive(quad(rect(16.0, 0.0, 48.0, 32.0), gpui::blue()));
++        scene.finish();
++
++        let image = renderer.render_scene_to_image(&scene, size(64, 32))?;
++        assert_eq!(pixel(&image, 8, 16), GREEN);
++        assert_eq!(pixel(&image, 24, 16), BLUE);
++        assert_eq!(pixel(&image, 56, 16), BLUE);
++        Ok(())
++    }
++
++    #[test]
++    fn each_painter_prepares_once_per_frame() -> anyhow::Result<()> {
++        let mut renderer = WgpuHeadlessRenderer::new()?;
++        let fill = Fill::new([0.0, 1.0, 0.0, 1.0]);
++        let other = Fill::new([1.0, 0.0, 0.0, 1.0]);
++        let mut scene = Scene::default();
++        scene.insert_primitive(custom(
++            rect(0.0, 0.0, 16.0, 16.0),
++            rect(0.0, 0.0, 16.0, 16.0),
++            &fill,
++        ));
++        scene.insert_primitive(custom(
++            rect(32.0, 0.0, 16.0, 16.0),
++            rect(32.0, 0.0, 16.0, 16.0),
++            &fill,
++        ));
++        scene.insert_primitive(custom(
++            rect(0.0, 16.0, 16.0, 16.0),
++            rect(0.0, 16.0, 16.0, 16.0),
++            &other,
++        ));
++        scene.finish();
++
++        let image = renderer.render_scene_to_image(&scene, size(64, 32))?;
++        assert_eq!(fill.prepares.load(Ordering::SeqCst), 1);
++        assert_eq!(other.prepares.load(Ordering::SeqCst), 1);
++        assert_eq!(pixel(&image, 40, 8), GREEN);
++        assert_eq!(pixel(&image, 8, 24), RED);
++        Ok(())
++    }
++}
+diff --git a/rust-toolchain.toml b/rust-toolchain.toml
+index 87fb94c..3366a4f 100644
+--- a/rust-toolchain.toml
++++ b/rust-toolchain.toml
+@@ -1,5 +1,5 @@
+ [toolchain]
+-channel = "1.100.0"
++channel = "1.100.1"
+ profile = "minimal"
+ components = [ "rustfmt", "clippy", "rust-analyzer", "rust-src" ]
+ targets = [
