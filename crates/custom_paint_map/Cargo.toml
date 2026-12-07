@@ -1,0 +1,33 @@
+[package]
+name = "custom_paint_map"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+license = "Apache-2.0"
+description = "A tile map drawn by application GPU code inside GPUI's renderer, through Window::paint_custom"
+
+[lints]
+workspace = true
+
+[dependencies]
+anyhow.workspace = true
+bytemuck.workspace = true
+env_logger.workspace = true
+gpui.workspace = true
+gpui_platform = { workspace = true, features = ["font-kit", "wayland", "x11"] }
+image.workspace = true
+log.workspace = true
+
+[target.'cfg(not(target_os = "windows"))'.dependencies]
+gpui_wgpu.workspace = true
+
+[target.'cfg(target_os = "windows")'.dependencies]
+gpui_d3d11.workspace = true
+windows = { workspace = true, features = [
+    "Win32_Graphics_Direct3D",
+    "Win32_Graphics_Direct3D11",
+    "Win32_Graphics_Dxgi_Common",
+] }
+
+[target.'cfg(target_os = "windows")'.build-dependencies]
+find-msvc-tools.workspace = true
