@@ -1,6 +1,7 @@
 //! A tile map drawn by application GPU code inside GPUI's own renderer, through
 //! `Window::paint_custom`: with Direct3D 11 on Windows
-//! (`gpui_d3d11::D3D11CustomPainter`) and with wgpu on Linux
+//! (`gpui_d3d11::D3D11CustomPainter`), with Metal on macOS
+//! (`gpui_apple::MetalCustomPainter`) and with wgpu on Linux
 //! (`gpui_wgpu::WgpuCustomPainter`).
 //!
 //! The map is one quad. The fragment shader turns a pixel into a map cell, reads
@@ -20,7 +21,10 @@ mod map;
 #[cfg(target_os = "windows")]
 #[path = "d3d11_painter.rs"]
 mod painter;
-#[cfg(not(target_os = "windows"))]
+#[cfg(target_os = "macos")]
+#[path = "metal_painter.rs"]
+mod painter;
+#[cfg(not(any(target_os = "windows", target_os = "macos")))]
 #[path = "wgpu_painter.rs"]
 mod painter;
 

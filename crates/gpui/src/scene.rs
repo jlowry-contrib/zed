@@ -1220,10 +1220,11 @@ impl From<PaintSurface> for Primitive {
 /// A rectangle the application draws itself, with the renderer's own graphics API.
 ///
 /// GPUI knows nothing about what is drawn: `painter` is handed to the platform
-/// renderer, which downcasts it to the painter type it understands (for the wgpu
-/// renderer, `gpui_wgpu::WgpuCustomPaint`) and calls it in the middle of its main
-/// render pass, at this primitive's place in the drawing order. A renderer that
-/// does not recognise the painter draws nothing.
+/// renderer, which downcasts it to the painter type it understands
+/// (`gpui_wgpu::WgpuCustomPaint`, `gpui_d3d11::D3D11CustomPaint` or
+/// `gpui_apple::MetalCustomPaint`) and calls it in the middle of its main render
+/// pass, at this primitive's place in the drawing order. A renderer that does
+/// not recognise the painter draws nothing.
 #[derive(Clone)]
 pub struct PaintCustom {
     /// The primitive's position among the scene's other primitives.

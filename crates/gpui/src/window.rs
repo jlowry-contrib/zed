@@ -5971,10 +5971,10 @@ impl Window {
     /// renderer's graphics API, at the current place in the drawing order.
     ///
     /// `painter` is opaque to GPUI. The platform renderer downcasts it to the
-    /// painter type it supports (for the wgpu renderer,
-    /// `gpui_wgpu::WgpuCustomPaint`) and calls it during its main render pass,
-    /// clipped to `bounds` and the current content mask. Renderers that do not
-    /// recognise the painter skip it.
+    /// painter type it supports (`gpui_wgpu::WgpuCustomPaint`,
+    /// `gpui_d3d11::D3D11CustomPaint` or `gpui_apple::MetalCustomPaint`) and
+    /// calls it during its main render pass, clipped to `bounds` and the current
+    /// content mask. Renderers that do not recognise the painter skip it.
     ///
     /// This method should only be called as part of the paint phase of element drawing.
     pub fn paint_custom(

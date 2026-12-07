@@ -18,8 +18,28 @@ gpui_platform = { workspace = true, features = ["font-kit", "wayland", "x11"] }
 image.workspace = true
 log.workspace = true
 
-[target.'cfg(not(target_os = "windows"))'.dependencies]
+[target.'cfg(not(any(target_os = "windows", target_os = "macos")))'.dependencies]
 gpui_wgpu.workspace = true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+gpui_apple.workspace = true
+objc2.workspace = true
+objc2-foundation = { workspace = true, features = ["NSString"] }
+objc2-metal = { version = "0.3.2", default-features = false, features = [
+    "std",
+    "MTLAllocation",
+    "MTLArgument",
+    "MTLCommandEncoder",
+    "MTLDevice",
+    "MTLLibrary",
+    "MTLPixelFormat",
+    "MTLRenderCommandEncoder",
+    "MTLRenderPipeline",
+    "MTLResource",
+    "MTLSampler",
+    "MTLTexture",
+    "MTLTypes",
+] }
 
 [target.'cfg(target_os = "windows")'.dependencies]
 gpui_d3d11.workspace = true
