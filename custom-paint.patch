@@ -7,11 +7,21 @@ index 0000000000..4fffb2f89c
 +/target
 +/Cargo.lock
 diff --git a/README.md b/README.md
-index 4612ccab02..a902297df6 100644
+index 4612ccab02..d17a841435 100644
 --- a/README.md
 +++ b/README.md
-@@ -29,4 +29,23 @@ gpui-pre-d3d11 = { git = "https://github.com/jlowry-contrib/zed", branch = "gpui
- gpui-pre-wgpu = { git = "https://github.com/jlowry-contrib/zed", branch = "gpui-pre-0.3.16" }
+@@ -23,10 +23,29 @@ its own `Cargo.toml`:
+ 
+ ```toml
+ [patch.crates-io]
+-gpui-pre = { git = "https://github.com/jlowry-contrib/zed", branch = "gpui-pre-0.3.16" }
+-gpui-pre-apple = { git = "https://github.com/jlowry-contrib/zed", branch = "gpui-pre-0.3.16" }
+-gpui-pre-d3d11 = { git = "https://github.com/jlowry-contrib/zed", branch = "gpui-pre-0.3.16" }
+-gpui-pre-wgpu = { git = "https://github.com/jlowry-contrib/zed", branch = "gpui-pre-0.3.16" }
++gpui-pre = { git = "ssh://git@github.com/jlowry-contrib/zed.git", branch = "gpui-pre-0.3.16" }
++gpui-pre-apple = { git = "ssh://git@github.com/jlowry-contrib/zed.git", branch = "gpui-pre-0.3.16" }
++gpui-pre-d3d11 = { git = "ssh://git@github.com/jlowry-contrib/zed.git", branch = "gpui-pre-0.3.16" }
++gpui-pre-wgpu = { git = "ssh://git@github.com/jlowry-contrib/zed.git", branch = "gpui-pre-0.3.16" }
  ```
  
 -Building gpui-pre 0.3.16 needs Rust 1.95 or later (`str::trim_prefix`).
