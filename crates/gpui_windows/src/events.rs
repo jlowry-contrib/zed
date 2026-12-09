@@ -414,7 +414,10 @@ impl WindowsWindowInner {
 
     fn handle_syskeyup_msg(&self, wparam: WPARAM, lparam: LPARAM) -> Option<isize> {
         let input = handle_key_event(wparam, lparam, &self.state, |keystroke, _| {
-            PlatformInput::KeyUp(KeyUpEvent { keystroke })
+            PlatformInput::KeyUp(KeyUpEvent {
+                keystroke,
+                native_key_code: Some(scan_code_from_lparam(lparam)),
+            })
         })?;
         let mut func = self.state.callbacks.input.take()?;
 
@@ -437,6 +440,7 @@ impl WindowsWindowInner {
                     keystroke,
                     is_held: lparam.0 & (0x1 << 30) > 0,
                     prefer_character_input,
+                    native_key_code: Some(scan_code_from_lparam(lparam)),
                 })
             },
         ) else {
@@ -456,7 +460,10 @@ impl WindowsWindowInner {
 
     fn handle_keyup_msg(&self, wparam: WPARAM, lparam: LPARAM) -> Option<isize> {
         let Some(input) = handle_key_event(wparam, lparam, &self.state, |keystroke, _| {
-            PlatformInput::KeyUp(KeyUpEvent { keystroke })
+            PlatformInput::KeyUp(KeyUpEvent {
+                keystroke,
+                native_key_code: Some(scan_code_from_lparam(lparam)),
+            })
         }) else {
             return Some(1);
         };
@@ -1587,6 +1594,19 @@ where
             let keystroke = parse_normal_key(vkey, lparam, modifiers)?;
             Some(f(keystroke.0, keystroke.1))
         }
+    }
+}
+
+/// The scan code of a key message's physical key: bits 16–23 of `lParam`, with `0xE000` added
+/// when bit 24 marks an extended key, the form `MapVirtualKeyW` takes with `MAPVK_VSC_TO_VK_EX`.
+fn scan_code_from_lparam(lparam: LPARAM) -> u32 {
+    const EXTENDED_KEY_FLAG: u16 = 0x0100;
+    let keystroke_flags = lparam.hiword();
+    let scan_code = u32::from(keystroke_flags & 0xFF);
+    if keystroke_flags & EXTENDED_KEY_FLAG != 0 {
+        scan_code | 0xE000
+    } else {
+        scan_code
     }
 }
 

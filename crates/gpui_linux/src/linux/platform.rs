@@ -1469,6 +1469,15 @@ fn guess_ascii(keycode: Keycode, shift: bool) -> Option<char> {
     Some(c)
 }
 
+/// The evdev code (`linux/input-event-codes.h`) of the physical key behind an xkb keycode.
+///
+/// X11 keycodes, and so xkb's, are evdev codes plus 8, because the X protocol reserves
+/// keycodes below 8.
+#[cfg(any(feature = "wayland", feature = "x11"))]
+pub(super) fn evdev_code_from_xkb(keycode: Keycode) -> Option<u32> {
+    keycode.raw().checked_sub(8)
+}
+
 #[cfg(any(feature = "wayland", feature = "x11"))]
 pub(super) fn keystroke_from_xkb(
     state: &State,
@@ -1821,6 +1830,22 @@ mod tests {
             error.to_string(),
             "libxkbcommon failed to create an XKB context"
         );
+    }
+
+    #[cfg(any(feature = "wayland", feature = "x11"))]
+    #[test]
+    fn evdev_code_from_xkb_removes_the_x11_offset() {
+        // xkb keycode, evdev code: KEY_Q, KEY_W, KEY_E, KEY_A, KEY_S, KEY_D.
+        for (xkb_keycode, evdev_code) in
+            [(24, 16), (25, 17), (26, 18), (38, 30), (39, 31), (40, 32)]
+        {
+            assert_eq!(
+                evdev_code_from_xkb(Keycode::new(xkb_keycode)),
+                Some(evdev_code)
+            );
+        }
+        assert_eq!(evdev_code_from_xkb(Keycode::new(8)), Some(0));
+        assert_eq!(evdev_code_from_xkb(Keycode::new(7)), None);
     }
 
     #[test]

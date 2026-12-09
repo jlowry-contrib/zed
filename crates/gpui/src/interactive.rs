@@ -32,6 +32,19 @@ pub struct KeyDownEvent {
     /// Whether to prefer character input over keybindings for this keystroke.
     /// In some cases, like AltGr on Windows, modifiers are significant for character input.
     pub prefer_character_input: bool,
+
+    /// The platform's code for the physical key, independent of the keyboard layout, if the
+    /// platform reports one. Use it for controls that depend on where a key is rather than
+    /// what it types, such as WASD movement.
+    ///
+    /// - Linux (Wayland and X11): the evdev code from `linux/input-event-codes.h`, which is
+    ///   the xkb keycode minus 8. `KEY_W` is 17, `KEY_A` is 30.
+    /// - Windows: the scan code from bits 16–23 of the message's `lParam`, with `0xE000`
+    ///   added for extended keys (bit 24), as `MapVirtualKeyW` with `MAPVK_VSC_TO_VK_EX`
+    ///   expects. `W` is `0x11`, right Ctrl is `0xE01D`.
+    /// - macOS: `NSEvent.keyCode`, a `kVK_*` virtual key code. `kVK_ANSI_W` is 13.
+    /// - Web, and events GPUI synthesizes (tests, IME commits): `None`.
+    pub native_key_code: Option<u32>,
 }
 
 impl Sealed for KeyDownEvent {}
@@ -47,6 +60,10 @@ impl KeyEvent for KeyDownEvent {}
 pub struct KeyUpEvent {
     /// The keystroke that was released.
     pub keystroke: Keystroke,
+
+    /// The platform's code for the physical key that was released, if it reports one. See
+    /// [`KeyDownEvent::native_key_code`] for what the number is on each platform.
+    pub native_key_code: Option<u32>,
 }
 
 impl Sealed for KeyUpEvent {}

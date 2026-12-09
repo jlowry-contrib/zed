@@ -2938,6 +2938,7 @@ mod tests {
                         keystroke: altgr_a.clone(),
                         is_held: false,
                         prefer_character_input: true,
+                        native_key_code: None,
                     }),
                     cx,
                 )
@@ -2960,6 +2961,7 @@ mod tests {
                         keystroke: altgr_a,
                         is_held: false,
                         prefer_character_input: false,
+                        native_key_code: None,
                     }),
                     cx,
                 )
