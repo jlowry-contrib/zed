@@ -227,6 +227,30 @@ index 9865dbd59b..167c6bc4cf 100644
  which = "8"
  windows-core = "0.62"
  windows-registry = "0.6.0"
+diff --git a/crates/agent_ui/src/conversation_view.rs b/crates/agent_ui/src/conversation_view.rs
+index 08f379d72b..b66ec43ddd 100644
+--- a/crates/agent_ui/src/conversation_view.rs
++++ b/crates/agent_ui/src/conversation_view.rs
+@@ -7581,6 +7581,7 @@ pub(crate) mod tests {
+         cx.simulate_keystrokes("enter");
+         cx.simulate_event(gpui::KeyUpEvent {
+             keystroke: gpui::Keystroke::parse("enter").expect("valid keystroke"),
++            native_key_code: None,
+         });
+         cx.run_until_parked();
+         assert!(cx.debug_bounds("session-notices").is_none());
+diff --git a/crates/agent_ui/src/conversation_view/elicitation.rs b/crates/agent_ui/src/conversation_view/elicitation.rs
+index c28f68e8bc..61f0d65bac 100644
+--- a/crates/agent_ui/src/conversation_view/elicitation.rs
++++ b/crates/agent_ui/src/conversation_view/elicitation.rs
+@@ -531,6 +531,7 @@ mod tests {
+                     PlatformInput::KeyUp(KeyUpEvent {
+                         keystroke: Keystroke::parse_with_os(key, cx.platform_info().os)
+                             .expect("valid test keystroke"),
++                        native_key_code: None,
+                     }),
+                     cx,
+                 );
 diff --git a/crates/custom_paint_map/Cargo.toml b/crates/custom_paint_map/Cargo.toml
 new file mode 100644
 index 0000000000..8e9f20f6cc
@@ -1701,6 +1725,81 @@ index 0000000000..266b2ecc40
 +        pass.draw(0..4, 0..1);
 +    }
 +}
+diff --git a/crates/gpui/src/elements/div.rs b/crates/gpui/src/elements/div.rs
+index 217e33786f..b2da8718b9 100644
+--- a/crates/gpui/src/elements/div.rs
++++ b/crates/gpui/src/elements/div.rs
+@@ -5699,6 +5699,7 @@ mod tests {
+                     keystroke,
+                     is_held: false,
+                     prefer_character_input: false,
++                    native_key_code: None,
+                 }
+                 .to_platform_input(),
+                 cx,
+@@ -5711,7 +5712,14 @@ mod tests {
+         let os = cx.read(|cx| cx.platform_info().os);
+         let keystroke = Keystroke::parse_with_os(key, os).unwrap();
+         cx.update_window(window, |_, window, cx| {
+-            window.dispatch_event(KeyUpEvent { keystroke }.to_platform_input(), cx);
++            window.dispatch_event(
++                KeyUpEvent {
++                    keystroke,
++                    native_key_code: None,
++                }
++                .to_platform_input(),
++                cx,
++            );
+         })
+         .unwrap();
+     }
+diff --git a/crates/gpui/src/interactive.rs b/crates/gpui/src/interactive.rs
+index 054c0a605c..bc12612724 100644
+--- a/crates/gpui/src/interactive.rs
++++ b/crates/gpui/src/interactive.rs
+@@ -32,6 +32,19 @@ pub struct KeyDownEvent {
+     /// Whether to prefer character input over keybindings for this keystroke.
+     /// In some cases, like AltGr on Windows, modifiers are significant for character input.
+     pub prefer_character_input: bool,
++
++    /// The platform's code for the physical key, independent of the keyboard layout, if the
++    /// platform reports one. Use it for controls that depend on where a key is rather than
++    /// what it types, such as WASD movement.
++    ///
++    /// - Linux (Wayland and X11): the evdev code from `linux/input-event-codes.h`, which is
++    ///   the xkb keycode minus 8. `KEY_W` is 17, `KEY_A` is 30.
++    /// - Windows: the scan code from bits 16–23 of the message's `lParam`, with `0xE000`
++    ///   added for extended keys (bit 24), as `MapVirtualKeyW` with `MAPVK_VSC_TO_VK_EX`
++    ///   expects. `W` is `0x11`, right Ctrl is `0xE01D`.
++    /// - macOS: `NSEvent.keyCode`, a `kVK_*` virtual key code. `kVK_ANSI_W` is 13.
++    /// - Web, and events GPUI synthesizes (tests, IME commits): `None`.
++    pub native_key_code: Option<u32>,
+ }
+ 
+ impl Sealed for KeyDownEvent {}
+@@ -47,6 +60,10 @@ impl KeyEvent for KeyDownEvent {}
+ pub struct KeyUpEvent {
+     /// The keystroke that was released.
+     pub keystroke: Keystroke,
++
++    /// The platform's code for the physical key that was released, if it reports one. See
++    /// [`KeyDownEvent::native_key_code`] for what the number is on each platform.
++    pub native_key_code: Option<u32>,
+ }
+ 
+ impl Sealed for KeyUpEvent {}
+diff --git a/crates/gpui/src/key_dispatch.rs b/crates/gpui/src/key_dispatch.rs
+index 753253d177..90582c26af 100644
+--- a/crates/gpui/src/key_dispatch.rs
++++ b/crates/gpui/src/key_dispatch.rs
+@@ -945,6 +945,7 @@ mod tests {
+                     },
+                     is_held: false,
+                     prefer_character_input,
++                    native_key_code: None,
+                 }),
+                 cx,
+             )
 diff --git a/crates/gpui/src/scene.rs b/crates/gpui/src/scene.rs
 index b9f2d823e7..c46a6cd5df 100644
 --- a/crates/gpui/src/scene.rs
@@ -1891,7 +1990,7 @@ index b9f2d823e7..c46a6cd5df 100644
  ///
  /// The view sits beneath the window's rendered content, so the renderer
 diff --git a/crates/gpui/src/window.rs b/crates/gpui/src/window.rs
-index 73cd01db97..5bc36f0c45 100644
+index 73cd01db97..309df24b76 100644
 --- a/crates/gpui/src/window.rs
 +++ b/crates/gpui/src/window.rs
 @@ -5967,6 +5967,35 @@ impl Window {
@@ -1930,6 +2029,42 @@ index 73cd01db97..5bc36f0c45 100644
      /// Paint a surface into the scene for the next frame at the current z-index.
      ///
      /// This method should only be called as part of the paint phase of element drawing.
+@@ -6506,6 +6535,7 @@ impl Window {
+                 keystroke: keystroke.clone(),
+                 is_held: false,
+                 prefer_character_input: false,
++                native_key_code: None,
+             }),
+             cx,
+         );
+@@ -7404,6 +7434,7 @@ impl Window {
+                 keystroke: replay.keystroke.clone(),
+                 is_held: false,
+                 prefer_character_input: true,
++                native_key_code: None,
+             };
+ 
+             cx.propagate_event = true;
+@@ -10347,6 +10378,7 @@ mod tests {
+                     keystroke: Keystroke::parse("down").expect("valid keystroke"),
+                     is_held: false,
+                     prefer_character_input: false,
++                    native_key_code: None,
+                 }),
+                 cx,
+             );
+diff --git a/crates/gpui/src/window/native_view.rs b/crates/gpui/src/window/native_view.rs
+index f6352bb85e..0166e3b037 100644
+--- a/crates/gpui/src/window/native_view.rs
++++ b/crates/gpui/src/window/native_view.rs
+@@ -483,6 +483,7 @@ mod tests {
+             keystroke: Keystroke::parse(keystroke).unwrap(),
+             is_held: false,
+             prefer_character_input: false,
++            native_key_code: None,
+         };
+         let actions = |cx: &mut TestAppContext| {
+             window
 diff --git a/crates/gpui_apple/src/custom_paint.rs b/crates/gpui_apple/src/custom_paint.rs
 new file mode 100644
 index 0000000000..e673634fac
@@ -2810,6 +2945,250 @@ index ae8cac6460..15ba4f42d1 100644
  use directx_devices::{DirectXDevices, try_to_recover_from_device_lost};
  pub use directx_renderer::D3D11Renderer;
  
+diff --git a/crates/gpui_linux/src/linux/platform.rs b/crates/gpui_linux/src/linux/platform.rs
+index 2308df11c7..a641840eb4 100644
+--- a/crates/gpui_linux/src/linux/platform.rs
++++ b/crates/gpui_linux/src/linux/platform.rs
+@@ -1469,6 +1469,15 @@ fn guess_ascii(keycode: Keycode, shift: bool) -> Option<char> {
+     Some(c)
+ }
+ 
++/// The evdev code (`linux/input-event-codes.h`) of the physical key behind an xkb keycode.
++///
++/// X11 keycodes, and so xkb's, are evdev codes plus 8, because the X protocol reserves
++/// keycodes below 8.
++#[cfg(any(feature = "wayland", feature = "x11"))]
++pub(super) fn evdev_code_from_xkb(keycode: Keycode) -> Option<u32> {
++    keycode.raw().checked_sub(8)
++}
++
+ #[cfg(any(feature = "wayland", feature = "x11"))]
+ pub(super) fn keystroke_from_xkb(
+     state: &State,
+@@ -1823,6 +1832,22 @@ mod tests {
+         );
+     }
+ 
++    #[cfg(any(feature = "wayland", feature = "x11"))]
++    #[test]
++    fn evdev_code_from_xkb_removes_the_x11_offset() {
++        // xkb keycode, evdev code: KEY_Q, KEY_W, KEY_E, KEY_A, KEY_S, KEY_D.
++        for (xkb_keycode, evdev_code) in
++            [(24, 16), (25, 17), (26, 18), (38, 30), (39, 31), (40, 32)]
++        {
++            assert_eq!(
++                evdev_code_from_xkb(Keycode::new(xkb_keycode)),
++                Some(evdev_code)
++            );
++        }
++        assert_eq!(evdev_code_from_xkb(Keycode::new(8)), Some(0));
++        assert_eq!(evdev_code_from_xkb(Keycode::new(7)), None);
++    }
++
+     #[test]
+     fn test_is_within_click_distance() {
+         let zero = Point::new(px(0.0), px(0.0));
+diff --git a/crates/gpui_linux/src/linux/wayland/client.rs b/crates/gpui_linux/src/linux/wayland/client.rs
+index 955e8a43de..5540135d28 100644
+--- a/crates/gpui_linux/src/linux/wayland/client.rs
++++ b/crates/gpui_linux/src/linux/wayland/client.rs
+@@ -88,9 +88,10 @@ use super::{
+ 
+ use crate::linux::{
+     DOUBLE_CLICK_INTERVAL, LinuxCommon, LinuxKeyboardLayout, PIPE_READ_TIMEOUT, SCROLL_LINES,
+-    capslock_from_xkb, cursor_style_to_icon_names, get_xkb_compose_state, is_within_click_distance,
+-    keystroke_from_xkb, keystroke_underlying_dead_key, modifiers_from_xkb, new_xkb_context,
+-    open_uri_internal, read_fd_with_timeout, reveal_path_internal,
++    capslock_from_xkb, cursor_style_to_icon_names, evdev_code_from_xkb, get_xkb_compose_state,
++    is_within_click_distance, keystroke_from_xkb, keystroke_underlying_dead_key,
++    modifiers_from_xkb, new_xkb_context, open_uri_internal, read_fd_with_timeout,
++    reveal_path_internal,
+     wayland::{
+         clipboard::{Clipboard, DataOffer, FILE_LIST_MIME_TYPE, TEXT_MIME_TYPES},
+         cursor::Cursor,
+@@ -2213,6 +2214,7 @@ impl Dispatch<wl_keyboard::WlKeyboard, ()> for WaylandClientStatePtr {
+                             keystroke: keystroke.clone(),
+                             is_held: false,
+                             prefer_character_input: false,
++                            native_key_code: evdev_code_from_xkb(keycode),
+                         });
+ 
+                         state.repeat.current_id += 1;
+@@ -2228,6 +2230,7 @@ impl Dispatch<wl_keyboard::WlKeyboard, ()> for WaylandClientStatePtr {
+                                     keystroke,
+                                     is_held: true,
+                                     prefer_character_input: false,
++                                    native_key_code: evdev_code_from_xkb(keycode),
+                                 });
+                                 let this = this.clone();
+                                 move |event_timestamp, _metadata, _| {
+@@ -2261,6 +2264,7 @@ impl Dispatch<wl_keyboard::WlKeyboard, ()> for WaylandClientStatePtr {
+                     wl_keyboard::KeyState::Released if !keysym.is_modifier_key() => {
+                         let input = PlatformInput::KeyUp(KeyUpEvent {
+                             keystroke: keystroke_from_xkb(keymap_state, state.modifiers, keycode),
++                            native_key_code: evdev_code_from_xkb(keycode),
+                         });
+ 
+                         if state.repeat.current_keycode == Some(keycode) {
+@@ -2317,6 +2321,7 @@ impl Dispatch<zwp_text_input_v3::ZwpTextInputV3, ()> for WaylandClientStatePtr {
+                             },
+                             is_held: false,
+                             prefer_character_input: false,
++                            native_key_code: None,
+                         }));
+                     } else {
+                         window.handle_ime(ImeInput::InsertText(commit_text));
+diff --git a/crates/gpui_linux/src/linux/x11/client.rs b/crates/gpui_linux/src/linux/x11/client.rs
+index c5dae36998..6e0b544f35 100644
+--- a/crates/gpui_linux/src/linux/x11/client.rs
++++ b/crates/gpui_linux/src/linux/x11/client.rs
+@@ -51,9 +51,10 @@ use super::{
+ };
+ 
+ use crate::linux::{
+-    DEFAULT_CURSOR_ICON_NAME, capslock_from_xkb, cursor_style_to_icon_names, get_xkb_compose_state,
+-    is_within_click_distance, keystroke_from_xkb, keystroke_underlying_dead_key,
+-    log_cursor_icon_warning, modifiers_from_xkb, new_xkb_context, open_uri_internal,
++    DEFAULT_CURSOR_ICON_NAME, capslock_from_xkb, cursor_style_to_icon_names, evdev_code_from_xkb,
++    get_xkb_compose_state, is_within_click_distance, keystroke_from_xkb,
++    keystroke_underlying_dead_key, log_cursor_icon_warning, modifiers_from_xkb, new_xkb_context,
++    open_uri_internal,
+     platform::{DOUBLE_CLICK_INTERVAL, SCROLL_LINES},
+     reveal_path_internal,
+     xdg_desktop_portal::{Event as XDPEvent, XDPEventSource},
+@@ -1159,8 +1160,8 @@ impl X11Client {
+                 state.pre_key_char_down.take();
+                 let key_event_state = xkb_state_for_key_event(&state.xkb, event.state);
+ 
++                let code: xkbc::Keycode = event.detail.into();
+                 let keystroke = {
+-                    let code = event.detail.into();
+                     let mut keystroke = keystroke_from_xkb(&key_event_state, modifiers, code);
+                     let keysym = key_event_state.key_get_one_sym(code);
+ 
+@@ -1212,6 +1213,7 @@ impl X11Client {
+                     keystroke,
+                     is_held: false,
+                     prefer_character_input: false,
++                    native_key_code: evdev_code_from_xkb(code),
+                 }));
+             }
+             Event::KeyRelease(event) => {
+@@ -1222,8 +1224,8 @@ impl X11Client {
+                 state.modifiers = modifiers;
+                 let key_event_state = xkb_state_for_key_event(&state.xkb, event.state);
+ 
++                let code: xkbc::Keycode = event.detail.into();
+                 let keystroke = {
+-                    let code = event.detail.into();
+                     let keystroke = keystroke_from_xkb(&key_event_state, modifiers, code);
+                     let keysym = key_event_state.key_get_one_sym(code);
+ 
+@@ -1234,7 +1236,10 @@ impl X11Client {
+                     keystroke
+                 };
+                 drop(state);
+-                window.handle_input(PlatformInput::KeyUp(gpui::KeyUpEvent { keystroke }));
++                window.handle_input(PlatformInput::KeyUp(gpui::KeyUpEvent {
++                    keystroke,
++                    native_key_code: evdev_code_from_xkb(code),
++                }));
+             }
+             Event::XinputButtonPress(event) => {
+                 let window = self.get_window(event.event)?;
+diff --git a/crates/gpui_macos/src/events.rs b/crates/gpui_macos/src/events.rs
+index 029862d133..111feeac26 100644
+--- a/crates/gpui_macos/src/events.rs
++++ b/crates/gpui_macos/src/events.rs
+@@ -147,9 +147,11 @@ pub(crate) unsafe fn platform_input_from_native(
+                 keystroke: parse_keystroke(native_event),
+                 is_held: native_event.isARepeat(),
+                 prefer_character_input: false,
++                native_key_code: Some(u32::from(native_event.keyCode())),
+             })),
+             NSEventType::KeyUp => Some(PlatformInput::KeyUp(KeyUpEvent {
+                 keystroke: parse_keystroke(native_event),
++                native_key_code: Some(u32::from(native_event.keyCode())),
+             })),
+             NSEventType::LeftMouseDown
+             | NSEventType::RightMouseDown
+diff --git a/crates/gpui_macos/src/window.rs b/crates/gpui_macos/src/window.rs
+index e2e2e6e197..a9ff0e1f88 100644
+--- a/crates/gpui_macos/src/window.rs
++++ b/crates/gpui_macos/src/window.rs
+@@ -692,7 +692,7 @@ struct MacWindowState {
+     pre_fullscreen_traffic_light_frames: Option<TrafficLightFrames>,
+     transparent_titlebar: bool,
+     previous_modifiers_changed_event: Option<PlatformInput>,
+-    keystroke_for_do_command: Option<Keystroke>,
++    keystroke_for_do_command: Option<(Keystroke, Option<u32>)>,
+     do_command_handled: Option<bool>,
+     external_files_dragged: bool,
+     // Whether the next left-mouse click is also the focusing click.
+@@ -3061,7 +3061,10 @@ extern "C" fn handle_key_event(
+             {
+                 {
+                     let mut lock = window_state.as_ref().lock();
+-                    lock.keystroke_for_do_command = Some(key_down_event.keystroke.clone());
++                    lock.keystroke_for_do_command = Some((
++                        key_down_event.keystroke.clone(),
++                        key_down_event.native_key_code,
++                    ));
+                     lock.do_command_handled.take();
+                     drop(lock);
+                 }
+@@ -3951,11 +3954,12 @@ extern "C" fn do_command_by_selector(this: &AnyObject, _: Sel, _: Sel) {
+     let mut event_callback = lock.event_callback.take();
+     drop(lock);
+ 
+-    if let Some((keystroke, callback)) = keystroke.zip(event_callback.as_mut()) {
++    if let Some(((keystroke, native_key_code), callback)) = keystroke.zip(event_callback.as_mut()) {
+         let handled = (callback)(PlatformInput::KeyDown(KeyDownEvent {
+             keystroke,
+             is_held: false,
+             prefer_character_input: false,
++            native_key_code,
+         }));
+         state.as_ref().lock().do_command_handled = Some(!handled.propagate);
+     }
+diff --git a/crates/gpui_web/src/events.rs b/crates/gpui_web/src/events.rs
+index bec38cc5c5..1721d4823e 100644
+--- a/crates/gpui_web/src/events.rs
++++ b/crates/gpui_web/src/events.rs
+@@ -562,8 +562,12 @@ impl WebWindowInner {
+             keystroke: keystroke.clone(),
+             is_held: false,
+             prefer_character_input: false,
++            native_key_code: None,
++        }));
++        self.dispatch_input(PlatformInput::KeyUp(KeyUpEvent {
++            keystroke,
++            native_key_code: None,
+         }));
+-        self.dispatch_input(PlatformInput::KeyUp(KeyUpEvent { keystroke }));
+     }
+ 
+     fn register_pointer_move(self: &Rc<Self>) -> EventListenerHandle {
+@@ -758,6 +762,7 @@ impl WebWindowInner {
+                 keystroke,
+                 is_held,
+                 prefer_character_input: false,
++                native_key_code: None,
+             }));
+ 
+             if let Some(result) = result {
+@@ -818,7 +823,10 @@ impl WebWindowInner {
+                 key_char,
+             };
+ 
+-            let result = this.dispatch_input(PlatformInput::KeyUp(KeyUpEvent { keystroke }));
++            let result = this.dispatch_input(PlatformInput::KeyUp(KeyUpEvent {
++                keystroke,
++                native_key_code: None,
++            }));
+             if let Some(result) = result {
+                 if !result.propagate {
+                     event.prevent_default();
 diff --git a/crates/gpui_wgpu/Cargo.toml b/crates/gpui_wgpu/Cargo.toml
 index 24cb714b62..eeecc58500 100644
 --- a/crates/gpui_wgpu/Cargo.toml
@@ -3397,6 +3776,136 @@ index e51e8663bc..ab10973528 100644
 +        Ok(())
 +    }
 +}
+diff --git a/crates/gpui_windows/src/events.rs b/crates/gpui_windows/src/events.rs
+index b28715e329..f197a3aeb1 100644
+--- a/crates/gpui_windows/src/events.rs
++++ b/crates/gpui_windows/src/events.rs
+@@ -414,7 +414,10 @@ impl WindowsWindowInner {
+ 
+     fn handle_syskeyup_msg(&self, wparam: WPARAM, lparam: LPARAM) -> Option<isize> {
+         let input = handle_key_event(wparam, lparam, &self.state, |keystroke, _| {
+-            PlatformInput::KeyUp(KeyUpEvent { keystroke })
++            PlatformInput::KeyUp(KeyUpEvent {
++                keystroke,
++                native_key_code: Some(scan_code_from_lparam(lparam)),
++            })
+         })?;
+         let mut func = self.state.callbacks.input.take()?;
+ 
+@@ -437,6 +440,7 @@ impl WindowsWindowInner {
+                     keystroke,
+                     is_held: lparam.0 & (0x1 << 30) > 0,
+                     prefer_character_input,
++                    native_key_code: Some(scan_code_from_lparam(lparam)),
+                 })
+             },
+         ) else {
+@@ -456,7 +460,10 @@ impl WindowsWindowInner {
+ 
+     fn handle_keyup_msg(&self, wparam: WPARAM, lparam: LPARAM) -> Option<isize> {
+         let Some(input) = handle_key_event(wparam, lparam, &self.state, |keystroke, _| {
+-            PlatformInput::KeyUp(KeyUpEvent { keystroke })
++            PlatformInput::KeyUp(KeyUpEvent {
++                keystroke,
++                native_key_code: Some(scan_code_from_lparam(lparam)),
++            })
+         }) else {
+             return Some(1);
+         };
+@@ -1590,6 +1597,19 @@ where
+     }
+ }
+ 
++/// The scan code of a key message's physical key: bits 16–23 of `lParam`, with `0xE000` added
++/// when bit 24 marks an extended key, the form `MapVirtualKeyW` takes with `MAPVK_VSC_TO_VK_EX`.
++fn scan_code_from_lparam(lparam: LPARAM) -> u32 {
++    const EXTENDED_KEY_FLAG: u16 = 0x0100;
++    let keystroke_flags = lparam.hiword();
++    let scan_code = u32::from(keystroke_flags & 0xFF);
++    if keystroke_flags & EXTENDED_KEY_FLAG != 0 {
++        scan_code | 0xE000
++    } else {
++        scan_code
++    }
++}
++
+ fn parse_immutable(vkey: VIRTUAL_KEY) -> Option<String> {
+     Some(
+         match vkey {
+diff --git a/crates/keymap_editor/src/ui_components/keystroke_input.rs b/crates/keymap_editor/src/ui_components/keystroke_input.rs
+index abaf763b91..8a5284fdaa 100644
+--- a/crates/keymap_editor/src/ui_components/keystroke_input.rs
++++ b/crates/keymap_editor/src/ui_components/keystroke_input.rs
+@@ -1191,8 +1191,12 @@ mod tests {
+             keystroke: keystroke.clone(),
+             is_held: false,
+             prefer_character_input: false,
++            native_key_code: None,
++        });
++        cx.simulate_event(gpui::KeyUpEvent {
++            keystroke,
++            native_key_code: None,
+         });
+-        cx.simulate_event(gpui::KeyUpEvent { keystroke });
+         cx.simulate_modifiers_change(Modifiers::none());
+     }
+ 
+diff --git a/crates/project_panel/src/project_panel_tests.rs b/crates/project_panel/src/project_panel_tests.rs
+index a49b14b30c..7df13fbba7 100644
+--- a/crates/project_panel/src/project_panel_tests.rs
++++ b/crates/project_panel/src/project_panel_tests.rs
+@@ -13966,6 +13966,7 @@ async fn test_file_drag_state_clears_before_window_handoff(cx: &mut TestAppConte
+                     keystroke: Keystroke::parse("down").expect("valid keystroke"),
+                     is_held: false,
+                     prefer_character_input: false,
++                    native_key_code: None,
+                 }
+                 .to_platform_input(),
+                 cx,
+diff --git a/crates/terminal_view/src/terminal_view.rs b/crates/terminal_view/src/terminal_view.rs
+index 6dbd0f7a67..d9cd14598c 100644
+--- a/crates/terminal_view/src/terminal_view.rs
++++ b/crates/terminal_view/src/terminal_view.rs
+@@ -2938,6 +2938,7 @@ mod tests {
+                         keystroke: altgr_a.clone(),
+                         is_held: false,
+                         prefer_character_input: true,
++                        native_key_code: None,
+                     }),
+                     cx,
+                 )
+@@ -2960,6 +2961,7 @@ mod tests {
+                         keystroke: altgr_a,
+                         is_held: false,
+                         prefer_character_input: false,
++                        native_key_code: None,
+                     }),
+                     cx,
+                 )
+diff --git a/crates/vim/src/helix.rs b/crates/vim/src/helix.rs
+index 0bc9f9fa7d..8b555db456 100644
+--- a/crates/vim/src/helix.rs
++++ b/crates/vim/src/helix.rs
+@@ -2055,6 +2055,7 @@ mod test {
+                     keystroke,
+                     is_held: false,
+                     prefer_character_input: false,
++                    native_key_code: None,
+                 }),
+                 cx,
+             )
+diff --git a/crates/which_key/src/pending_keystrokes_indicator.rs b/crates/which_key/src/pending_keystrokes_indicator.rs
+index be145fddf5..d8c8be305b 100644
+--- a/crates/which_key/src/pending_keystrokes_indicator.rs
++++ b/crates/which_key/src/pending_keystrokes_indicator.rs
+@@ -796,6 +796,7 @@ mod tests {
+                         },
+                         is_held: false,
+                         prefer_character_input,
++                        native_key_code: None,
+                     }),
+                     cx,
+                 )
 diff --git a/rust-toolchain.toml b/rust-toolchain.toml
 index 87fb94c06a..3366a4fdb2 100644
 --- a/rust-toolchain.toml
